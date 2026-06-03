@@ -1,0 +1,45 @@
+:host { display: block; }
+$bg: #f8f3ea; $surface: #fff; $ink: #2b2521; $muted: #8a7e72; $gold: #c1a06a; $accent: #e3d6bf;
+
+.page { background: $bg; color: $ink; font-family: 'Montserrat', sans-serif; min-height: 100vh; }
+
+.nav { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; justify-content: space-between;
+  padding: .9rem clamp(1rem,5vw,3rem); background: rgba(248,243,234,.9); backdrop-filter: blur(10px); border-bottom: 1px solid $accent;
+  &__logo { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 600; color: $ink; text-decoration: none; }
+  &__links { display: flex; align-items: center; gap: 1.2rem; a { color: $ink; text-decoration: none; font-size: .9rem; &:hover { color: $gold; } } } }
+.lang { background: none; border: 1px solid $muted; border-radius: 30px; padding: .35rem .8rem; cursor: pointer; font-size: .8rem; color: $ink;
+  &:hover { border-color: $gold; color: $gold; } }
+
+.head { text-align: center; padding: clamp(2.4rem,6vw,4rem) 1.4rem 1.6rem;
+  h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(2rem,5vw,3rem); font-weight: 600; }
+  p { color: $muted; margin: .5rem auto 1.8rem; max-width: 34rem; } }
+
+.filters { display: flex; gap: .6rem; justify-content: center; flex-wrap: wrap;
+  button { border: 1px solid $accent; background: $surface; color: $ink; padding: .55rem 1.2rem; border-radius: 30px; cursor: pointer;
+    font-size: .85rem; transition: .2s; &:hover { border-color: $gold; color: $gold; }
+    &.active { background: $gold; color: #fff; border-color: $gold; } } }
+
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; max-width: 1140px; margin: 0 auto;
+  padding: 1.6rem clamp(1rem,5vw,3rem) 4rem; }
+@media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+
+.card { border: 1px solid $accent; border-radius: 18px; overflow: hidden; text-decoration: none; color: $ink;
+  display: flex; flex-direction: column; transition: .25s; background: $surface;
+  &:hover { transform: translateY(-5px); box-shadow: 0 20px 44px rgba(0,0,0,.1); }
+  &:hover .card__hover { opacity: 1; }
+  &__img { height: 210px; background-size: cover; background-position: center; position: relative; }
+  &__cat { position: absolute; top: .8rem; left: .8rem; background: rgba(255,255,255,.92); color: $ink; font-size: .68rem;
+    letter-spacing: .08em; text-transform: uppercase; padding: .3rem .7rem; border-radius: 20px; }
+  &__hover { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(43,37,33,.42);
+    color: #fff; font-size: .85rem; letter-spacing: .1em; text-transform: uppercase; opacity: 0; transition: .25s; }
+  &__body { padding: 1.2rem 1.3rem 1.4rem; text-align: left;
+    h3 { font-size: 1.55rem; margin-bottom: .3rem; }
+    p { color: $muted; font-size: .85rem; line-height: 1.5; margin-bottom: .9rem; min-height: 2.6em; } }
+  &__meta { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+  &__swatch { display: flex; gap: .4rem; span { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0,0,0,.08); } }
+  &__layout { font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: $muted; border: 1px solid $accent;
+    border-radius: 20px; padding: .25rem .6rem; } }
+
+.made { text-align: center; padding: 1.6rem 1rem 2.4rem; color: $muted; font-size: .8rem;
+  a { color: $gold; text-decoration: none; font-weight: 600; } a:hover { text-decoration: underline; } }

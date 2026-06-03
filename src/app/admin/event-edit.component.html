@@ -1,0 +1,136 @@
+<a class="back" routerLink="/admin">← Eventos</a>
+
+<p class="warn" *ngIf="loadError">{{ loadError }}</p>
+
+<header class="head">
+  <h1>{{ isNew ? 'Nuevo evento' : ev.title || 'Evento' }}</h1>
+  <div class="head__actions">
+    <a class="ghost" *ngIf="ev.id" [href]="'/i/' + ev.slug" target="_blank">Ver invitación ↗</a>
+    <button class="ghost danger" *ngIf="ev.id" (click)="remove()">Eliminar</button>
+    <button class="primary" (click)="save()" [disabled]="saving">{{ saving ? 'Guardando…' : (saved ? '✓ Guardado' : 'Guardar') }}</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <button [class.active]="tab()==='detalles'" (click)="setTab('detalles')">Detalles</button>
+  <button [class.active]="tab()==='invitados'" (click)="setTab('invitados')" [disabled]="isNew">Invitados</button>
+  <button [class.active]="tab()==='confirmaciones'" (click)="setTab('confirmaciones')" [disabled]="isNew">Confirmaciones</button>
+</div>
+
+<!-- DETALLES -->
+<section *ngIf="tab()==='detalles'" class="form">
+  <div class="grid2">
+    <label>Plantilla
+      <select [(ngModel)]="ev.presetId" (ngModelChange)="onPresetChange()">
+        <option *ngFor="let p of presets" [value]="p.id">{{ p.name }} ({{ p.category }})</option>
+      </select>
+    </label>
+    <label>Estado
+      <select [(ngModel)]="ev.status">
+        <option value="draft">Borrador</option>
+        <option value="active">Activo (público)</option>
+        <option value="archived">Archivado</option>
+      </select>
+    </label>
+  </div>
+
+  <div class="grid2">
+    <label>Título <input [(ngModel)]="ev.title" placeholder="Ej: Luis & Alejandra"></label>
+    <label>Subtítulo <input [(ngModel)]="ev.subtitle" placeholder="Ej: Nos casamos"></label>
+  </div>
+
+  <div class="linkbox" *ngIf="ev.slug">
+    🔒 Link privado del invitado:
+    <code>{{ origin }}/i/{{ ev.slug }}</code>
+    <small>Incluye un token aleatorio: solo quien tenga el link puede abrir la invitación.</small>
+  </div>
+
+  <label>Anfitriones / línea superior <input [(ngModel)]="ev.hosts" placeholder="Con la bendición de nuestros padres"></label>
+  <label>Mensaje <textarea [(ngModel)]="ev.message" rows="3"></textarea></label>
+
+  <div class="grid2">
+    <label>Fecha y hora <input type="datetime-local" [(ngModel)]="ev.eventDate"></label>
+    <label>Fecha límite RSVP (texto) <input [(ngModel)]="ev.rsvpDeadline" placeholder="15 de marzo"></label>
+  </div>
+
+  <label>Imagen principal (URL) <input [(ngModel)]="ev.heroImage" placeholder="https://…"></label>
+
+  <div class="grid2">
+    <label>Lugar <input [(ngModel)]="ev.venueName" placeholder="Salón Los Jardines"></label>
+    <label>Ciudad <input [(ngModel)]="ev.venueCity"></label>
+  </div>
+  <label>Dirección <input [(ngModel)]="ev.venueAddress"></label>
+  <div class="grid2">
+    <label>Link Google Maps <input [(ngModel)]="ev.mapUrl" placeholder="https://maps.google.com/?q=…"></label>
+    <label>Embed del mapa (src) <input [(ngModel)]="ev.mapEmbed" placeholder="https://www.google.com/maps?q=…&output=embed"></label>
+  </div>
+
+  <div class="grid2">
+    <label>Código de vestimenta <input [(ngModel)]="ev.dressCode"></label>
+    <label>Hashtag <input [(ngModel)]="ev.hashtag" placeholder="BodaLuisYAle"></label>
+  </div>
+
+  <div class="grid2">
+    <label>Cliente <input [(ngModel)]="ev.clientName"></label>
+    <label>Teléfono cliente <input [(ngModel)]="ev.clientPhone"></label>
+  </div>
+
+  <fieldset class="toggles">
+    <legend>Secciones visibles</legend>
+    <label class="chk"><input type="checkbox" [(ngModel)]="ev.showCountdown"> Cuenta regresiva</label>
+    <label class="chk"><input type="checkbox" [(ngModel)]="ev.showMap"> Mapa</label>
+    <label class="chk"><input type="checkbox" [(ngModel)]="ev.showGallery"> Galería</label>
+    <label class="chk"><input type="checkbox" [(ngModel)]="ev.showRsvp"> RSVP</label>
+    <label class="chk"><input type="checkbox" [(ngModel)]="ev.showGifts"> Regalos</label>
+  </fieldset>
+
+  <p class="hint">Itinerario, galería y regalos detallados se editan como JSON tras crear el evento (campos avanzados). Las URLs de galería se toman de la plantilla por defecto.</p>
+</section>
+
+<!-- INVITADOS -->
+<section *ngIf="tab()==='invitados'" class="guests">
+  <form class="guests__add" (ngSubmit)="addGuest()">
+    <input [(ngModel)]="newGuest.name" name="gn" placeholder="Nombre del invitado">
+    <input [(ngModel)]="newGuest.email" name="ge" placeholder="Correo (opcional)">
+    <input [(ngModel)]="newGuest.phone" name="gp" placeholder="Teléfono">
+    <input type="number" min="1" [(ngModel)]="newGuest.invited_seats" name="gs" class="seats">
+    <button class="primary" type="submit">Agregar</button>
+  </form>
+
+  <table class="tbl" *ngIf="guests().length; else noGuests">
+    <thead><tr><th>Nombre</th><th>Contacto</th><th>Cupos</th><th></th></tr></thead>
+    <tbody>
+      <tr *ngFor="let g of guests()">
+        <td>{{ g.name }}</td>
+        <td class="muted">{{ g.email }} {{ g.phone }}</td>
+        <td>{{ g.invited_seats }}</td>
+        <td><button class="link danger" (click)="delGuest(g)">Eliminar</button></td>
+      </tr>
+    </tbody>
+  </table>
+  <ng-template #noGuests><p class="muted">Sin invitados aún.</p></ng-template>
+</section>
+
+<!-- CONFIRMACIONES -->
+<section *ngIf="tab()==='confirmaciones'" class="rsvps">
+  <div class="stats">
+    <div class="stat"><span class="stat__n">{{ rsvps().length }}</span><span class="stat__l">Respuestas</span></div>
+    <div class="stat"><span class="stat__n">{{ attendingTotal }}</span><span class="stat__l">Asistentes</span></div>
+    <div class="stat"><span class="stat__n">{{ declined }}</span><span class="stat__l">No asisten</span></div>
+  </div>
+
+  <table class="tbl" *ngIf="rsvps().length; else noR">
+    <thead><tr><th>Nombre</th><th>Asiste</th><th>Personas</th><th>Mensaje</th><th>Fecha</th><th></th></tr></thead>
+    <tbody>
+      <tr *ngFor="let r of rsvps()">
+        <td>{{ r.name }}<br><span class="muted">{{ r.email }} {{ r.phone }}</span></td>
+        <td><span class="pill" [class.no]="!r.attending">{{ r.attending ? 'Sí' : 'No' }}</span></td>
+        <td>{{ r.party_size }}</td>
+        <td class="muted">{{ r.message }}<span *ngIf="r.dietary"> · 🍽 {{ r.dietary }}</span></td>
+        <td class="muted">{{ r.created_at | date:'short' }}</td>
+        <td><button class="link danger" (click)="delRsvp(r)">✕</button></td>
+      </tr>
+    </tbody>
+  </table>
+  <ng-template #noR><p class="muted">Aún no hay confirmaciones.</p></ng-template>
+</section>

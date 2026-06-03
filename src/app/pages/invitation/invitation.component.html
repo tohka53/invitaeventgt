@@ -1,0 +1,212 @@
+<!-- ESTADO: no encontrado -->
+<div class="state" *ngIf="notFound">
+  <h2>Invitación no encontrada</h2>
+  <p>El enlace no existe o aún no está publicado.</p>
+  <a routerLink="/" class="state__btn">Volver al inicio</a>
+</div>
+
+<ng-container *ngIf="!notFound && ev">
+<div class="inv" [ngStyle]="themeStyle" [ngClass]="'layout-' + preset.layout">
+
+  <!-- Loading overlay -->
+  <div class="inv-loader" *ngIf="isLoading">
+    <span class="inv-loader__title">{{ ev.title }}</span>
+    <span class="inv-loader__ring"></span>
+  </div>
+
+  <!-- Banner de vista previa -->
+  <div class="preview-bar" *ngIf="!live">
+    <span>Vista previa · {{ preset.name }}</span>
+    <a routerLink="/plantillas">← Galería</a>
+  </div>
+
+  <!-- HERO (estructura según layout) -->
+  <ng-container [ngSwitch]="preset.layout">
+
+    <!-- SPLIT: imagen + panel de texto -->
+    <header class="hero hero--split" *ngSwitchCase="'split'">
+      <div class="hero__pic" [style.backgroundImage]="'url('+ ev.heroImage +')'"></div>
+      <div class="hero__panel">
+        <p class="hero__sub">{{ ev.subtitle }}</p>
+        <h1 class="hero__title">{{ ev.title }}</h1>
+        <div class="hero__rule"></div>
+        <p class="hero__date">{{ weekday }} {{ day }} · {{ month }} {{ year }}</p>
+      </div>
+    </header>
+
+    <!-- EDITORIAL: full-bleed, título gigante abajo -->
+    <header class="hero hero--editorial" *ngSwitchCase="'editorial'" [style.backgroundImage]="'url('+ ev.heroImage +')'">
+      <div class="hero__veil"></div>
+      <div class="hero__edi">
+        <p class="hero__sub">{{ ev.subtitle }}</p>
+        <h1 class="hero__title">{{ ev.title }}</h1>
+        <p class="hero__date">{{ day }}.{{ month }}.{{ year }}</p>
+      </div>
+    </header>
+
+    <!-- MONOGRAM: medallón con iniciales y marco -->
+    <header class="hero hero--monogram" *ngSwitchCase="'monogram'" [style.backgroundImage]="'url('+ ev.heroImage +')'">
+      <div class="hero__veil"></div>
+      <div class="hero__frame">
+        <span class="hero__mono">{{ initials }}</span>
+        <p class="hero__sub">{{ ev.subtitle }}</p>
+        <h1 class="hero__title">{{ ev.title }}</h1>
+        <p class="hero__date">{{ weekday }} {{ day }} de {{ month }}, {{ year }}</p>
+      </div>
+    </header>
+
+    <!-- BOTÁNICO: esquinas con hojas -->
+    <header class="hero hero--botanical" *ngSwitchCase="'botanical'" [style.backgroundImage]="'url('+ ev.heroImage +')'">
+      <div class="hero__veil"></div>
+      <svg class="leaf leaf--tl" viewBox="0 0 120 120"><path d="M10,110 C10,50 60,10 110,10 C90,60 60,90 10,110 Z" fill="currentColor" opacity=".75"/></svg>
+      <svg class="leaf leaf--br" viewBox="0 0 120 120"><path d="M10,110 C10,50 60,10 110,10 C90,60 60,90 10,110 Z" fill="currentColor" opacity=".75"/></svg>
+      <div class="hero__inner">
+        <p class="hero__sub">{{ ev.subtitle }}</p>
+        <h1 class="hero__title">{{ ev.title }}</h1>
+        <div class="hero__divider"><span></span>❀<span></span></div>
+        <p class="hero__date">{{ weekday }} {{ day }} · {{ month }} {{ year }}</p>
+      </div>
+    </header>
+
+    <!-- FESTIVE: confeti y pill de fecha -->
+    <header class="hero hero--festive" *ngSwitchCase="'festive'" [style.backgroundImage]="'url('+ ev.heroImage +')'">
+      <div class="hero__veil"></div>
+      <span class="confetti c1"></span><span class="confetti c2"></span><span class="confetti c3"></span>
+      <span class="confetti c4"></span><span class="confetti c5"></span><span class="confetti c6"></span>
+      <div class="hero__inner">
+        <p class="hero__sub">{{ ev.subtitle }}</p>
+        <h1 class="hero__title">{{ ev.title }}</h1>
+        <p class="hero__pill">{{ weekday }} {{ day }} · {{ month }} {{ year }}</p>
+      </div>
+    </header>
+
+    <!-- DEFAULT: classic / minimal / modern (centrado, estilo por CSS) -->
+    <header class="hero hero--centered" *ngSwitchDefault [style.backgroundImage]="'url('+ ev.heroImage +')'">
+      <div class="hero__veil"></div>
+      <div class="hero__inner">
+        <p class="hero__sub">{{ ev.subtitle }}</p>
+        <h1 class="hero__title">{{ ev.title }}</h1>
+        <div class="hero__divider"><span></span>♥<span></span></div>
+        <p class="hero__date">{{ weekday }} {{ day }} · {{ month }} {{ year }}</p>
+      </div>
+      <div class="hero__scroll">⌄</div>
+    </header>
+
+  </ng-container>
+
+  <!-- MENSAJE -->
+  <section class="block intro">
+    <p class="intro__hosts" *ngIf="ev.hosts">{{ ev.hosts }}</p>
+    <p class="intro__msg">{{ ev.message }}</p>
+  </section>
+
+  <!-- COUNTDOWN -->
+  <section class="block countdown" *ngIf="ev.showCountdown">
+    <h2 class="block__title">Cuenta regresiva</h2>
+    <div class="countdown__grid">
+      <div class="cd"><span class="cd__n">{{ countdown.dias }}</span><span class="cd__l">Días</span></div>
+      <div class="cd"><span class="cd__n">{{ countdown.horas }}</span><span class="cd__l">Horas</span></div>
+      <div class="cd"><span class="cd__n">{{ countdown.minutos }}</span><span class="cd__l">Min</span></div>
+      <div class="cd"><span class="cd__n">{{ countdown.segundos }}</span><span class="cd__l">Seg</span></div>
+    </div>
+  </section>
+
+  <!-- ITINERARIO -->
+  <section class="block timeline" *ngIf="ev.itinerary?.length">
+    <h2 class="block__title">Programa del día</h2>
+    <div class="timeline__list">
+      <div class="ti" *ngFor="let it of ev.itinerary">
+        <span class="ti__time">{{ it.time }}</span>
+        <span class="ti__dot"></span>
+        <span class="ti__name">{{ it.title }}</span>
+      </div>
+    </div>
+    <p class="dress" *ngIf="ev.dressCode">Código de vestimenta: <strong>{{ ev.dressCode }}</strong></p>
+  </section>
+
+  <!-- UBICACIÓN -->
+  <section class="block venue" *ngIf="ev.showMap && (ev.venueName || ev.mapEmbed)">
+    <h2 class="block__title">Ubicación</h2>
+    <p class="venue__name">{{ ev.venueName }}</p>
+    <p class="venue__addr">{{ ev.venueAddress }}<span *ngIf="ev.venueCity">, {{ ev.venueCity }}</span></p>
+    <div class="venue__map" *ngIf="mapSafe">
+      <iframe [src]="mapSafe" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
+    </div>
+    <a class="btn" *ngIf="ev.mapUrl" [href]="ev.mapUrl" target="_blank" rel="noopener">Abrir en Google Maps</a>
+  </section>
+
+  <!-- GALERÍA -->
+  <section class="block gallery" *ngIf="ev.showGallery && ev.gallery?.length">
+    <h2 class="block__title">Galería</h2>
+    <div class="gallery__grid">
+      <button class="gallery__item" *ngFor="let g of ev.gallery; let i = index" (click)="openLightbox(i)">
+        <img [src]="g.src" [alt]="g.alt || ev.title" loading="lazy">
+      </button>
+    </div>
+  </section>
+
+  <!-- REGALOS -->
+  <section class="block gifts" *ngIf="ev.showGifts && ev.gifts?.length">
+    <h2 class="block__title">Mesa de regalos</h2>
+    <div class="gifts__list">
+      <div class="gift" *ngFor="let gf of ev.gifts">
+        <span class="gift__type">{{ gf.type }}</span>
+        <span class="gift__detail">{{ gf.detail }}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- RSVP -->
+  <section class="block rsvp" *ngIf="ev.showRsvp">
+    <h2 class="block__title">Confirma tu asistencia</h2>
+    <p class="rsvp__deadline" *ngIf="ev.rsvpDeadline">Fecha límite: {{ ev.rsvpDeadline }}</p>
+
+    <form class="rsvp__form" *ngIf="!sent" (ngSubmit)="submit()">
+      <input type="text" placeholder="Nombre completo *" [(ngModel)]="rsvp.name" name="name" required>
+      <div class="row">
+        <input type="email" placeholder="Correo" [(ngModel)]="rsvp.email" name="email">
+        <input type="tel" placeholder="Teléfono" [(ngModel)]="rsvp.phone" name="phone">
+      </div>
+      <div class="row">
+        <select [(ngModel)]="rsvp.attending" name="attending">
+          <option [ngValue]="true">Sí, asistiré</option>
+          <option [ngValue]="false">No podré asistir</option>
+        </select>
+        <select [(ngModel)]="rsvp.party_size" name="size">
+          <option *ngFor="let n of [1,2,3,4,5,6]" [ngValue]="n">{{ n }} persona(s)</option>
+        </select>
+      </div>
+      <input type="text" placeholder="Restricciones alimentarias (opcional)" [(ngModel)]="rsvp.dietary" name="dietary">
+      <textarea placeholder="Mensaje para los anfitriones (opcional)" [(ngModel)]="rsvp.message" name="msg" rows="3"></textarea>
+      <p class="rsvp__err" *ngIf="rsvpError">{{ rsvpError }}</p>
+      <button class="btn btn--solid" type="submit" [disabled]="sending">{{ sending ? 'Enviando…' : 'Enviar confirmación' }}</button>
+    </form>
+
+    <div class="rsvp__ok" *ngIf="sent">
+      <div class="rsvp__check">✓</div>
+      <h3>¡Gracias, {{ rsvp.name }}!</h3>
+      <p>{{ rsvp.attending ? 'Tu asistencia ha sido confirmada.' : 'Lamentamos que no puedas acompañarnos.' }}</p>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="inv-footer">
+    <p class="inv-footer__hash" *ngIf="ev.hashtag">#{{ ev.hashtag }}</p>
+    <div class="inv-footer__social">
+      <a *ngIf="ev.social?.instagram" [href]="ev.social!.instagram" target="_blank" rel="noopener">Instagram</a>
+      <a *ngIf="ev.social?.whatsapp" [href]="'https://wa.me/'+ev.social!.whatsapp" target="_blank" rel="noopener">WhatsApp</a>
+      <a [href]="whatsappShare" target="_blank" rel="noopener">Compartir</a>
+    </div>
+    <p class="inv-footer__brand">{{ ev.title }}</p>
+    <p class="inv-footer__made">Hecho por <a href="https://www.techsolutionsgt.dev/" target="_blank" rel="noopener">techsolutionsgt.dev</a></p>
+  </footer>
+
+  <!-- LIGHTBOX -->
+  <div class="lb" *ngIf="lightbox" (click)="closeLightbox()">
+    <button class="lb__close" (click)="closeLightbox()">✕</button>
+    <button class="lb__nav lb__nav--prev" (click)="prev($event)">‹</button>
+    <img [src]="ev.gallery![current].src" [alt]="ev.title" (click)="$event.stopPropagation()">
+    <button class="lb__nav lb__nav--next" (click)="next($event)">›</button>
+  </div>
+</div>
+</ng-container>

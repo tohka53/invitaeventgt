@@ -1,0 +1,56 @@
+<div class="page">
+  <nav class="nav">
+    <a class="nav__logo" routerLink="/">{{ brand }}</a>
+    <button class="lang" (click)="i18n.toggle()">{{ i18n.lang() === 'es' ? 'EN' : 'ES' }}</button>
+  </nav>
+
+  <!-- INGRESO DE CÓDIGO -->
+  <section class="gate" *ngIf="!unlocked()">
+    <div class="gate__card">
+      <span class="gate__lock">🔒</span>
+      <h1>Plantillas privadas</h1>
+      <p>Ingresa el código que te compartimos para ver tu selección de plantillas.</p>
+      <form (ngSubmit)="validate()">
+        <input [(ngModel)]="code" name="code" placeholder="CÓDIGO" maxlength="12"
+               autocapitalize="characters" (input)="code = code.toUpperCase()">
+        <p class="gate__err" *ngIf="error">{{ error }}</p>
+        <button type="submit" [disabled]="loading">{{ loading ? 'Validando…' : 'Ver plantillas' }}</button>
+      </form>
+      <small>El código tiene una validez limitada. Si expiró, pídenos uno nuevo.</small>
+    </div>
+  </section>
+
+  <!-- GALERÍA DESBLOQUEADA -->
+  <section class="unlocked" *ngIf="unlocked()">
+    <header class="head">
+      <h1>{{ label || 'Tu selección de plantillas' }}</h1>
+      <p>{{ presets().length }} plantilla(s) · toca "Vista previa" para abrirlas.
+        <button class="link" (click)="reset()">Salir</button>
+      </p>
+    </header>
+
+    <div class="grid">
+      <a class="card" *ngFor="let p of presets()" [routerLink]="['/p', p.id]">
+        <div class="card__img" [style.backgroundImage]="'url('+ p.heroImage +')'">
+          <span class="card__hover">Vista previa →</span>
+        </div>
+        <div class="card__body" [style.background]="p.colors.surface">
+          <h3 [style.fontFamily]="displayFont(p)" [style.color]="p.colors.primary">{{ p.name }}</h3>
+          <p>{{ p.description }}</p>
+          <div class="card__meta">
+            <div class="card__swatch">
+              <span [style.background]="p.colors.primary"></span>
+              <span [style.background]="p.colors.accent"></span>
+              <span [style.background]="p.colors.bg"></span>
+            </div>
+            <span class="card__layout">{{ layoutName(p) }}</span>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <p class="empty" *ngIf="!presets().length">No hay plantillas en esta selección.</p>
+  </section>
+
+  <footer class="made">Hecho por <a href="https://www.techsolutionsgt.dev/" target="_blank" rel="noopener">techsolutionsgt.dev</a></footer>
+</div>

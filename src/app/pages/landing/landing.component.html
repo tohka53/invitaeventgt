@@ -1,0 +1,80 @@
+<div class="page">
+
+  <!-- NAV -->
+  <nav class="nav">
+    <a class="nav__logo" routerLink="/">{{ brand }}</a>
+    <div class="nav__links">
+      <a href="#includes">{{ i18n.t('nav.includes') }}</a>
+      <a href="#pricing">{{ i18n.t('nav.pricing') }}</a>
+      <button class="lang" (click)="i18n.toggle()">{{ i18n.lang() === 'es' ? 'EN' : 'ES' }}</button>
+      <a class="nav__cta" routerLink="/admin">{{ i18n.t('nav.admin') }}</a>
+    </div>
+  </nav>
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero__content">
+      <span class="hero__badge">{{ i18n.t('hero.badge') }}</span>
+      <h1 class="hero__title">{{ i18n.t('hero.title') }}</h1>
+      <p class="hero__sub">{{ i18n.t('hero.subtitle') }}</p>
+      <div class="hero__actions">
+        <a class="btn btn--solid" [href]="whatsappLink" target="_blank" rel="noopener">{{ i18n.t('cta.button') }}</a>
+        <a class="btn" href="#pricing">{{ i18n.t('hero.cta2') }}</a>
+      </div>
+      <div class="hero__stats">
+        <div><strong>30+</strong><span>{{ i18n.t('hero.stat1') }}</span></div>
+        <div><strong>3</strong><span>{{ i18n.t('hero.stat2') }}</span></div>
+        <div><strong>24/7</strong><span>{{ i18n.t('hero.stat3') }}</span></div>
+      </div>
+    </div>
+    <div class="hero__art" aria-hidden="true">
+      <span class="hero__script">Save the date</span>
+    </div>
+  </header>
+
+  <!-- INCLUYE -->
+  <section class="section" id="includes">
+    <h2 class="section__title">{{ i18n.t('includes.title') }}</h2>
+    <p class="section__sub">{{ i18n.t('includes.subtitle') }}</p>
+    <div class="features">
+      <div class="feature" *ngFor="let f of includes">
+        <span class="feature__icon">{{ f.icon }}</span>
+        <h3>{{ i18n.t(f.t) }}</h3>
+        <p>{{ i18n.t(f.d) }}</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRECIOS -->
+  <section class="section" id="pricing">
+    <h2 class="section__title">{{ i18n.t('pricing.title') }}</h2>
+    <p class="section__sub">{{ i18n.t('pricing.subtitle') }}</p>
+    <div class="plans">
+      <div class="plan" *ngFor="let pk of i18n.packages" [class.plan--pop]="pk.popular">
+        <span class="plan__tag" *ngIf="pk.popular">{{ i18n.t('pricing.popular') }}</span>
+        <h3 class="plan__name">{{ i18n.t(pk.nameKey) }}</h3>
+        <div class="plan__price">{{ i18n.price(pk) }}</div>
+        <ul class="plan__feats">
+          <li *ngFor="let ft of pk.featureKeys">{{ i18n.t(ft) }}</li>
+        </ul>
+        <a class="btn btn--solid" [href]="whatsappLink" target="_blank" rel="noopener">{{ i18n.t('pricing.cta') }}</a>
+      </div>
+    </div>
+    <p class="plans__note">{{ i18n.t('pricing.note') }}</p>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <h2>{{ i18n.t('cta.title') }}</h2>
+    <p>{{ i18n.t('cta.subtitle') }}</p>
+    <a class="btn btn--light" [href]="whatsappLink" target="_blank" rel="noopener">{{ i18n.t('cta.button') }}</a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer__brand">{{ brand }}</div>
+    <p>{{ i18n.t('footer.tagline') }}</p>
+    <small>© {{ year }} {{ brand }}. {{ i18n.t('footer.rights') }}</small>
+    <small class="footer__made">Hecho por <a href="https://www.techsolutionsgt.dev/" target="_blank" rel="noopener">techsolutionsgt.dev</a></small>
+  </footer>
+</div>

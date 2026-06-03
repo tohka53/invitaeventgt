@@ -1,0 +1,54 @@
+:host { display: block; }
+$bg: #f8f3ea; $surface: #fff; $ink: #2b2521; $muted: #8a7e72; $gold: #c1a06a; $accent: #e3d6bf;
+
+.page { background: $bg; color: $ink; font-family: 'Montserrat', sans-serif; min-height: 100vh; }
+
+.nav { display: flex; align-items: center; justify-content: space-between; padding: .9rem clamp(1rem,5vw,3rem); border-bottom: 1px solid $accent;
+  &__logo { font-family: 'Cormorant Garamond', serif; font-size: 1.5rem; font-weight: 600; color: $ink; text-decoration: none; } }
+.lang { background: none; border: 1px solid $muted; border-radius: 30px; padding: .35rem .8rem; cursor: pointer; font-size: .8rem; color: $ink;
+  &:hover { border-color: $gold; color: $gold; } }
+
+/* gate */
+.gate { display: flex; align-items: center; justify-content: center; padding: clamp(3rem,10vw,7rem) 1.4rem; }
+.gate__card { background: $surface; border: 1px solid $accent; border-radius: 22px; padding: 2.6rem 2rem; max-width: 420px; width: 100%;
+  text-align: center; box-shadow: 0 24px 50px rgba(0,0,0,.07);
+  .gate__lock { font-size: 2.2rem; }
+  h1 { font-family: 'Cormorant Garamond', serif; font-size: 1.8rem; margin: .6rem 0 .3rem; }
+  p { color: $muted; font-size: .92rem; margin-bottom: 1.4rem; }
+  form { display: flex; flex-direction: column; gap: .8rem; }
+  input { padding: .9rem 1rem; border: 1px solid $accent; border-radius: 12px; font-size: 1.4rem; text-align: center; letter-spacing: .3em;
+    text-transform: uppercase; font-family: 'Cormorant Garamond', serif; }
+  input:focus { outline: none; border-color: $gold; }
+  button { background: $gold; color: #fff; border: 0; border-radius: 12px; padding: .9rem; cursor: pointer; font-size: .95rem; letter-spacing: .05em; }
+  button:disabled { opacity: .6; }
+  small { display: block; margin-top: 1rem; color: $muted; font-size: .78rem; } }
+.gate__err { color: #b14b4b; font-size: .85rem; margin: 0; }
+
+/* unlocked */
+.head { text-align: center; padding: clamp(2rem,5vw,3.4rem) 1.4rem 1rem;
+  h1 { font-family: 'Cormorant Garamond', serif; font-size: clamp(1.8rem,4vw,2.6rem); font-weight: 600; }
+  p { color: $muted; margin-top: .4rem; } }
+.link { background: none; border: 0; color: $gold; cursor: pointer; text-decoration: underline; font-size: .9rem; }
+
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.4rem; max-width: 1140px; margin: 0 auto;
+  padding: 1.4rem clamp(1rem,5vw,3rem) 4rem; }
+@media (max-width: 900px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }
+
+.card { border: 1px solid $accent; border-radius: 18px; overflow: hidden; text-decoration: none; color: $ink; display: flex; flex-direction: column;
+  transition: .25s; background: $surface;
+  &:hover { transform: translateY(-5px); box-shadow: 0 20px 44px rgba(0,0,0,.1); }
+  &:hover .card__hover { opacity: 1; }
+  &__img { height: 210px; background-size: cover; background-position: center; position: relative; }
+  &__hover { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(43,37,33,.42);
+    color: #fff; font-size: .85rem; letter-spacing: .1em; text-transform: uppercase; opacity: 0; transition: .25s; }
+  &__body { padding: 1.2rem 1.3rem 1.4rem;
+    h3 { font-size: 1.55rem; margin-bottom: .3rem; }
+    p { color: $muted; font-size: .85rem; line-height: 1.5; margin-bottom: .9rem; min-height: 2.6em; } }
+  &__meta { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+  &__swatch { display: flex; gap: .4rem; span { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0,0,0,.08); } }
+  &__layout { font-size: .7rem; letter-spacing: .06em; text-transform: uppercase; color: $muted; border: 1px solid $accent; border-radius: 20px;
+    padding: .25rem .6rem; } }
+.empty { text-align: center; color: $muted; padding-bottom: 3rem; }
+.made { text-align: center; padding: 1.4rem 1rem 2.4rem; color: $muted; font-size: .8rem;
+  a { color: $gold; text-decoration: none; font-weight: 600; } a:hover { text-decoration: underline; } }

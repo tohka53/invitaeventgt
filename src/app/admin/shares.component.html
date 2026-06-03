@@ -1,0 +1,65 @@
+<header class="top">
+  <div>
+    <h1>Muestras de plantillas</h1>
+    <p>Genera un código para que un cliente vea solo las plantillas que elijas. Validez configurable (48h por defecto).</p>
+  </div>
+</header>
+
+<div class="warn" *ngIf="!sb.configured">⚠ Supabase no está configurado.</div>
+
+<!-- CREAR -->
+<section class="creator">
+  <div class="creator__head">
+    <input class="lbl" [(ngModel)]="label" placeholder="Nombre del cliente / referencia (opcional)">
+    <label class="hrs">Validez:
+      <select [(ngModel)]="hours">
+        <option [ngValue]="24">24 horas</option>
+        <option [ngValue]="48">48 horas</option>
+        <option [ngValue]="72">72 horas</option>
+        <option [ngValue]="168">7 días</option>
+      </select>
+    </label>
+    <button class="primary" (click)="create()" [disabled]="creating || !sb.configured">
+      {{ creating ? 'Generando…' : 'Generar código (' + selectedCount() + ')' }}
+    </button>
+  </div>
+  <p class="err" *ngIf="error">{{ error }}</p>
+
+  <div class="created" *ngIf="lastCode">
+    ✓ Código creado: <strong>{{ lastCode }}</strong> — compártelo con tu cliente o usa el enlace en la lista de abajo.
+  </div>
+
+  <div class="cat" *ngFor="let c of cats">
+    <div class="cat__head">
+      <h3>{{ c.name }}</h3>
+      <button class="link" (click)="selectCat(c.key)">Seleccionar todas</button>
+    </div>
+    <div class="chips">
+      <button class="chip" *ngFor="let p of byCat(c.key)" [class.on]="isSel(p.id)" (click)="toggle(p.id)" type="button">
+        <span class="dot" [style.background]="p.colors.primary"></span>{{ p.name }}
+      </button>
+    </div>
+  </div>
+  <button class="link" *ngIf="selectedCount()" (click)="clearSel()">Limpiar selección</button>
+</section>
+
+<!-- LISTA -->
+<section class="list">
+  <h2>Códigos activos</h2>
+  <p class="muted" *ngIf="!shares().length">Aún no has generado códigos.</p>
+  <table class="tbl" *ngIf="shares().length">
+    <thead><tr><th>Código</th><th>Referencia</th><th>Plantillas</th><th>Vence en</th><th></th></tr></thead>
+    <tbody>
+      <tr *ngFor="let s of shares()" [class.dim]="expired(s)">
+        <td><strong>{{ s.code }}</strong></td>
+        <td class="muted">{{ s.label || '—' }}</td>
+        <td>{{ s.preset_ids.length }}</td>
+        <td><span class="pill" [class.no]="expired(s)">{{ remaining(s) }}</span></td>
+        <td class="actions">
+          <button class="link" (click)="copyLink(s)">{{ copied === s.id ? '¡Copiado!' : 'Copiar link' }}</button>
+          <button class="link danger" (click)="del(s)">Eliminar</button>
+        </td>
+      </tr>
+    </tbody>
+  </table>
+</section>

@@ -1,0 +1,42 @@
+<div class="page">
+  <nav class="nav">
+    <a class="nav__logo" routerLink="/">{{ brand }}</a>
+    <div class="nav__links">
+      <a routerLink="/">{{ i18n.t('common.backHome') }}</a>
+      <button class="lang" (click)="i18n.toggle()">{{ i18n.lang() === 'es' ? 'EN' : 'ES' }}</button>
+    </div>
+  </nav>
+
+  <header class="head">
+    <h1>{{ i18n.t('templates.title') }}</h1>
+    <p>{{ i18n.t('templates.subtitle') }}</p>
+    <div class="filters">
+      <button *ngFor="let f of filters" [class.active]="filter() === f.key" (click)="filter.set(f.key)">
+        {{ i18n.t(f.label) }}
+      </button>
+    </div>
+  </header>
+
+  <section class="grid">
+    <a class="card" *ngFor="let p of list()" [routerLink]="['/p', p.id]">
+      <div class="card__img" [style.backgroundImage]="'url('+ p.heroImage +')'">
+        <span class="card__cat">{{ catLabel(p.category) }}</span>
+        <span class="card__hover">{{ i18n.t('templates.preview') }} →</span>
+      </div>
+      <div class="card__body" [style.background]="p.colors.surface">
+        <h3 [style.fontFamily]="displayFont(p)" [style.color]="p.colors.primary">{{ p.name }}</h3>
+        <p>{{ p.description }}</p>
+        <div class="card__meta">
+          <div class="card__swatch">
+            <span [style.background]="p.colors.primary"></span>
+            <span [style.background]="p.colors.accent"></span>
+            <span [style.background]="p.colors.bg"></span>
+          </div>
+          <span class="card__layout">{{ layoutName(p) }}</span>
+        </div>
+      </div>
+    </a>
+  </section>
+
+  <footer class="made">Hecho por <a href="https://www.techsolutionsgt.dev/" target="_blank" rel="noopener">techsolutionsgt.dev</a></footer>
+</div>
