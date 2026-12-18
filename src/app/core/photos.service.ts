@@ -8,6 +8,7 @@ export interface PhotoAlbumPublic {
   album_id: string;
   title: string;
   monogram: string;
+  event_date: string | null;
   is_open: boolean;
   is_ready: boolean;
   max_per_batch: number;
@@ -24,6 +25,7 @@ export interface PortalAlbum {
   slug: string;
   title: string;
   monogram: string;
+  event_date: string | null;
   expires_at: string;
   uploads_open: boolean;
   max_per_batch: number;
@@ -41,6 +43,7 @@ export interface AdminAlbum {
   slug: string;
   title: string;
   monogram: string;
+  event_date: string | null;
   expires_at: string;
   uploads_open: boolean;
   provider: PhotoProvider | null;
@@ -82,6 +85,11 @@ export function slugify(text: string): string {
 
 export function formatDate(iso: string): string {
   return new Date(iso).toLocaleDateString('es-GT', { day: 'numeric', month: 'long', year: 'numeric' });
+}
+
+export function weddingDate(d: string | null | undefined): string {
+  const m = (d ?? '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+  return m ? `${m[3]} · ${m[2]} · ${m[1]}` : '';
 }
 
 export function photoError(e: unknown): string {
@@ -254,7 +262,7 @@ export class PhotosService {
   async listAlbums(): Promise<AdminAlbum[]> {
     const { data, error } = await this.sb.api
       .from('photo_albums')
-      .select('id, event_id, slug, title, monogram, expires_at, uploads_open, provider, provider_account, folder_url, connected_at, created_at')
+      .select('id, event_id, slug, title, monogram, event_date, expires_at, uploads_open, provider, provider_account, folder_url, connected_at, created_at')
       .order('created_at', { ascending: false });
     if (error) throw error;
     const albums = (data ?? []) as AdminAlbum[];
@@ -269,12 +277,13 @@ export class PhotosService {
     return albums;
   }
 
-  async createAlbum(title: string, monogram: string, slug: string, eventId: string | null): Promise<{ album_id: string; access_code: string; valid_until: string }> {
+  async createAlbum(title: string, monogram: string, slug: string, eventId: string | null, eventDate: string | null): Promise<{ album_id: string; access_code: string; valid_until: string }> {
     const { data, error } = await this.sb.api.rpc('photo_album_create', {
       p_title: title,
       p_monogram: monogram,
       p_slug: slug,
       p_event_id: eventId,
+      p_event_date: eventDate || null,
     });
     if (error) throw error;
     const row = Array.isArray(data) ? data[0] : data;

@@ -1,7 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { SupabaseService } from '../core/supabase.service';
-import { AdminAlbum, PhotosService, formatDate, initials, photoError, slugify } from '../core/photos.service';
+import { AdminAlbum, PhotosService, formatDate, initials, photoError, slugify, weddingDate } from '../core/photos.service';
 import { EventData } from '../core/models';
 
 interface IssuedCode {
@@ -37,8 +37,11 @@ interface IssuedCode {
       <label>Link de invitados
         <span class="slug"><em>/f/</em><input [(ngModel)]="slug" (ngModelChange)="slugTouched = true" placeholder="vivi-wilson" maxlength="60"></span>
       </label>
+      <label class="md">Fecha de la boda
+        <input type="date" [(ngModel)]="eventDate">
+      </label>
       <label>Invitación (opcional)
-        <select [(ngModel)]="eventId">
+        <select [(ngModel)]="eventId" (ngModelChange)="onEvent()">
           <option [ngValue]="null">— Sin vincular —</option>
           @for (e of events(); track e.id) {
             <option [ngValue]="e.id">{{ e.title }}</option>
@@ -85,6 +88,7 @@ interface IssuedCode {
               </div>
             </div>
             <ul class="meta">
+              <li><span>Boda</span>{{ wdate(a.event_date) || '—' }}</li>
               <li><span>Vence</span>{{ expired(a) ? 'Vencido' : date(a.expires_at) }}</li>
               <li><span>Nube</span>{{ a.connected_at ? (a.provider === 'onedrive' ? 'OneDrive' : 'Google Drive') + ' · ' + (a.provider_account || 'conectado') : 'Sin conectar' }}</li>
               <li><span>Fotos</span>{{ a.photos ?? 0 }}</li>
@@ -117,6 +121,7 @@ interface IssuedCode {
     .form { display: flex; flex-wrap: wrap; gap: .9rem; align-items: flex-end; }
     .form label { display: flex; flex-direction: column; gap: .35rem; font-size: .78rem; color: #8a7e72; flex: 1 1 200px; }
     .form label.sm { flex: 0 1 110px; }
+    .form label.md { flex: 0 1 170px; }
     .form input, .form select { padding: .65rem .8rem; border: 1px solid #e3d6bf; border-radius: 8px; font-size: .92rem; color: #2b2521; background: #fff; width: 100%; }
     .form input:focus, .form select:focus { outline: none; border-color: #c1a06a; }
     .slug { display: flex; align-items: center; border: 1px solid #e3d6bf; border-radius: 8px; background: #fff; }
@@ -156,6 +161,7 @@ export class AlbumsComponent implements OnInit {
   monogram = '';
   slug = '';
   eventId: string | null = null;
+  eventDate = '';
   monoTouched = false;
   slugTouched = false;
 
@@ -169,6 +175,7 @@ export class AlbumsComponent implements OnInit {
 
   initials = initials;
   date = formatDate;
+  wdate = weddingDate;
 
   async ngOnInit() {
     if (!this.sb.configured) return;
@@ -192,6 +199,11 @@ export class AlbumsComponent implements OnInit {
     if (!this.slugTouched) this.slug = slugify(this.title);
   }
 
+  onEvent() {
+    const ev = this.events().find(e => e.id === this.eventId);
+    if (ev?.eventDate && !this.eventDate) this.eventDate = ev.eventDate.slice(0, 10);
+  }
+
   expired(a: AdminAlbum): boolean {
     return new Date(a.expires_at).getTime() < Date.now();
   }
@@ -205,12 +217,13 @@ export class AlbumsComponent implements OnInit {
     this.busy.set(true);
     this.error.set('');
     try {
-      const res = await this.photos.createAlbum(this.title.trim(), this.monogram.trim() || initials(this.title), slug, this.eventId);
+      const res = await this.photos.createAlbum(this.title.trim(), this.monogram.trim() || initials(this.title), slug, this.eventId, this.eventDate || null);
       this.issued.set({ albumId: res.album_id, title: this.title.trim(), slug, code: res.access_code, validUntil: res.valid_until });
       this.title = '';
       this.monogram = '';
       this.slug = '';
       this.eventId = null;
+      this.eventDate = '';
       this.monoTouched = false;
       this.slugTouched = false;
       await this.load();

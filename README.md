@@ -103,7 +103,7 @@ Los invitados escanean un QR en la mesa y suben fotos (máximo 15 por carga) des
 
 ### Backend
 
-1. SQL Editor: ejecutar `supabase/photos.sql` (después de `schema.sql`) y luego `supabase/photos-cron.sql`.
+1. SQL Editor: ejecutar `supabase/photos.sql` (después de `schema.sql`) y luego `supabase/photos-cron.sql`. Si ya habías corrido una versión anterior de `photos.sql`, ejecutá también `supabase/photos-fecha.sql`.
 2. Desplegar las funciones sin verificación JWT:
    ```bash
    supabase functions deploy photos-oauth --no-verify-jwt --project-ref vabjytlxjbvgktnzhybo
