@@ -22,7 +22,7 @@ export function qrModules(text: string): boolean[][] {
   return rows;
 }
 
-function pathData(m: boolean[][]): string {
+export function pathData(m: boolean[][]): string {
   const parts: string[] = [];
   m.forEach((row, y) => {
     let x = 0;

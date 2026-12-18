@@ -518,7 +518,7 @@ $ft-soft: #E4E9D4;
   .ft-wrap .ft-h1, .ft-login .ft-h1 { font-size: 34px; }
 }
 
-/* ---------- Tarjeta de mesa ---------- */
+/* ---------- Tarjetas de mesa ---------- */
 .ft-print-bar {
   position: sticky;
   top: 0;
@@ -534,53 +534,67 @@ $ft-soft: #E4E9D4;
   font-size: 13px;
 }
 
-.ft-print-stage { background: #E9ECE0; padding: 32px 16px; display: flex; justify-content: center; }
+.ft-print-stage { background: #E9ECE0; padding: 32px 16px; display: flex; justify-content: center; overflow-x: auto; }
 
-.ft-tent {
-  width: 8.5in;
-  height: 11in;
+.ft-sheet {
+  width: 11in;
+  height: 8.5in;
+  flex: none;
   background: #fff;
   position: relative;
   overflow: hidden;
   box-shadow: 0 10px 40px rgba(47, 56, 32, .18);
 }
 
-.ft-tent__face {
-  position: absolute;
-  left: 0;
-  width: 8.5in;
-  height: 5.5in;
-  &--top { top: 0; transform: rotate(180deg); }
-  &--bottom { top: 5.5in; }
-  &::before { content: ''; position: absolute; inset: 22px; border: 1px solid $ft-leaf; }
-  &::after { content: ''; position: absolute; inset: 28px; border: 1px solid $ft-olive-300; }
+.ft-sheet__cards { position: absolute; left: 48px; top: 72px; display: flex; }
+.ft-sheet__note { position: absolute; left: 0; right: 0; bottom: 34px; margin: 0; text-align: center; font-size: 12px; color: $ft-muted; }
+
+.ft-tcard {
+  width: 480px;
+  height: 672px;
+  position: relative;
+  outline: 1px dashed $ft-olive-300;
+  outline-offset: -0.5px;
 }
-
-.ft-tent__fold { position: absolute; left: 0; right: 0; top: 5.5in; border-top: 1px dashed $ft-leaf; }
-
-.ft-tent__in {
+.ft-tcard__frame { position: absolute; inset: 14px; border: 1px solid $ft-olive-200; }
+.ft-tcard__in {
   position: absolute;
-  inset: 48px 56px;
+  inset: 40px 36px;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 44px;
-  z-index: 1;
+  justify-content: space-between;
+  text-align: center;
 }
-
-.ft-tent__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
-.ft-tent__mono { font-size: 64px; color: $ft-olive; }
-.ft-tent__names { margin: 0; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 22px; color: $ft-muted; }
-.ft-tent__title { margin: 0; font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 44px; line-height: 1.05; }
-.ft-tent__body { margin: 0; font-size: 17px; line-height: 1.55; }
-.ft-tent__caps { margin: 4px 0 0; font-size: 12px; font-weight: 600; letter-spacing: 2.5px; text-transform: uppercase; color: $ft-olive; }
-.ft-tent__qr { flex: none; display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.ft-tent__qr .ft-qr { width: 300px; height: 300px; padding: 12px; border-radius: 14px; }
-.ft-tent__url { margin: 0; font-size: 12px; color: $ft-muted; }
+.ft-tcard__title { display: flex; flex-direction: column; align-items: center; }
+.ft-tcard__cap {
+  margin: 0;
+  font-family: 'Cormorant Garamond', serif;
+  font-weight: 500;
+  font-size: 38px;
+  line-height: 1;
+  letter-spacing: .3em;
+  padding-left: .3em;
+  color: $ft-olive-dark;
+}
+.ft-tcard__script { margin: -12px 0 0 120px; font-family: 'Great Vibes', cursive; font-size: 64px; line-height: 1; color: $ft-olive; }
+.ft-tcard__cam { position: relative; width: 384px; height: 300px; }
+.ft-tcard__cam > span { position: absolute; display: block; }
+.ft-tcard__cam svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ft-tcard__camera { inset: 0; }
+.ft-tcard__sprig--r { left: 262px; top: 206px; width: 150px; height: 84px; transform: rotate(-12deg); }
+.ft-tcard__sprig--l { left: -36px; top: 118px; width: 132px; height: 74px; transform: scaleX(-1) rotate(-30deg); }
+.ft-tcard__text { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.ft-tcard__caps { margin: 0; font-size: 12px; font-weight: 600; letter-spacing: 3px; text-transform: uppercase; color: $ft-olive; }
+.ft-tcard__body { margin: 0; max-width: 330px; font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 18px; line-height: 1.4; color: $ft-olive-dark; }
+.ft-tcard__sign { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.ft-tcard__love { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 3px; text-transform: uppercase; color: $ft-muted; }
+.ft-tcard__names { margin: 0; font-family: 'Great Vibes', cursive; font-size: 42px; line-height: 1.1; color: $ft-olive; }
 
 @media print {
-  @page { size: letter portrait; margin: 0; }
+  @page { size: letter landscape; margin: 0; }
   .ft-print-bar { display: none; }
-  .ft-print-stage { background: none; padding: 0; }
-  .ft-tent { box-shadow: none; }
+  .ft-print-stage { background: none; padding: 0; overflow: visible; }
+  .ft-sheet { box-shadow: none; }
   body { background: #fff; }
 }
