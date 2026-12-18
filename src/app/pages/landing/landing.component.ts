@@ -28,6 +28,12 @@ export class LandingComponent {
     { icon: '↗', t: 'inc.whatsapp.t', d: 'inc.whatsapp.d' },
   ];
 
+  photoSteps = [
+    { t: 'photos.s1.t', d: 'photos.s1.d' },
+    { t: 'photos.s2.t', d: 'photos.s2.d' },
+    { t: 'photos.s3.t', d: 'photos.s3.d' },
+  ];
+
   get whatsappLink(): string {
     const msg = this.i18n.lang() === 'es'
       ? 'Hola, quiero información sobre las invitaciones digitales'

@@ -21,14 +21,14 @@ export const PACKAGES: Package[] = [
     priceUsd: 105,
     priceGtq: 650,
     popular: true,
-    featureKeys: ['feat.allEssential', 'feat.gallery', 'feat.music', 'feat.gifts', 'feat.customColors', 'feat.guestlist', 'feat.whatsapp'],
+    featureKeys: ['feat.allEssential', 'feat.gallery', 'feat.music', 'feat.gifts', 'feat.customColors', 'feat.guestlist', 'feat.whatsapp', 'feat.photoAlbum'],
   },
   {
     id: 'deluxe',
     nameKey: 'pkg.deluxe',
     priceUsd: 145,
     priceGtq: 950,
-    featureKeys: ['feat.allPremium', 'feat.customDomain', 'feat.crm', 'feat.qr', 'feat.unlimitedGuests', 'feat.priority'],
+    featureKeys: ['feat.allPremium', 'feat.customDomain', 'feat.crm', 'feat.qr', 'feat.tableCards', 'feat.unlimitedGuests', 'feat.priority'],
   },
 ];
 
@@ -38,15 +38,16 @@ const ES: Dict = {
   'nav.templates': 'Plantillas',
   'nav.pricing': 'Precios',
   'nav.includes': 'Qué incluye',
+  'nav.photos': 'Álbum de fotos',
   'nav.contact': 'Contacto',
   'nav.admin': 'Ingresar',
   'hero.badge': 'Invitaciones digitales para todo tipo de evento',
   'hero.title': 'Invitaciones digitales que enamoran',
-  'hero.subtitle': 'Bodas, cumpleaños, XV años, bautizos y más. Elegantes, interactivas y listas para compartir por WhatsApp.',
+  'hero.subtitle': 'Bodas, cumpleaños, bautizos y cualquier evento que desees celebrar. Elegantes, interactivas y listas para compartir por WhatsApp.',
   'hero.cta1': 'Ver plantillas',
   'hero.cta2': 'Ver precios',
   'hero.stat1': 'Plantillas',
-  'hero.stat2': 'Tipos de evento',
+  'hero.stat2': 'Eventos para celebrar',
   'hero.stat3': 'Confirmaciones en línea',
   'includes.title': 'Todo lo que incluye tu invitación',
   'includes.subtitle': 'Cada invitación es una página web única, rápida y 100% responsiva.',
@@ -66,6 +67,16 @@ const ES: Dict = {
   'inc.itinerary.d': 'Horarios de ceremonia, cóctel y recepción.',
   'inc.whatsapp.t': 'Compartir fácil',
   'inc.whatsapp.d': 'Link directo para enviar por WhatsApp y redes.',
+  'photos.title': 'El álbum de fotos de tus invitados',
+  'photos.subtitle': 'Un QR en cada mesa: tus invitados suben sus fotos y llegan directo a tu Google Drive, sin apps y sin perseguir a nadie por WhatsApp.',
+  'photos.s1.t': 'Escanean el QR',
+  'photos.s1.d': 'Desde la tarjeta de mesa, con la cámara del celular. No necesitan instalar nada.',
+  'photos.s2.t': 'Suben sus fotos',
+  'photos.s2.d': 'Hasta 15 fotos por carga, las veces que quieran, durante toda la fiesta.',
+  'photos.s3.t': 'Llegan a tu Drive',
+  'photos.s3.d': 'Todas en una carpeta de tu Google Drive, con el nombre de quien las tomó.',
+  'photos.note': 'Incluye portal privado con código de acceso, QR descargable y tarjetas de mesa listas para imprimir.',
+  'photos.cta': 'Lo quiero para mi evento',
   'templates.title': 'Plantillas para cada ocasión',
   'templates.subtitle': '30 estilos en colores pastel, listos para personalizar a tu evento.',
   'templates.weddings': 'Bodas',
@@ -102,6 +113,8 @@ const ES: Dict = {
   'feat.unlimitedGuests': 'Invitados ilimitados',
   'feat.priority': 'Soporte prioritario',
   'feat.link2y': 'Enlace activo 2 años',
+  'feat.photoAlbum': 'Álbum de fotos con QR directo a tu Google Drive',
+  'feat.tableCards': 'Tarjetas de mesa con QR listas para imprimir',
   'cta.title': '¿List@ para crear tu invitación?',
   'cta.subtitle': 'Escríbenos y diseñamos tu invitación digital en menos de 48 horas.',
   'cta.button': 'Escríbenos por WhatsApp',
@@ -115,15 +128,16 @@ const EN: Dict = {
   'nav.templates': 'Templates',
   'nav.pricing': 'Pricing',
   'nav.includes': "What's included",
+  'nav.photos': 'Photo album',
   'nav.contact': 'Contact',
   'nav.admin': 'Sign in',
   'hero.badge': 'Digital invitations for every kind of event',
   'hero.title': 'Digital invitations they will love',
-  'hero.subtitle': 'Weddings, birthdays, sweet sixteens, christenings and more. Elegant, interactive and ready to share on WhatsApp.',
+  'hero.subtitle': 'Weddings, birthdays, christenings and any event you want to celebrate. Elegant, interactive and ready to share on WhatsApp.',
   'hero.cta1': 'Browse templates',
   'hero.cta2': 'See pricing',
   'hero.stat1': 'Templates',
-  'hero.stat2': 'Event types',
+  'hero.stat2': 'Events to celebrate',
   'hero.stat3': 'Online RSVPs',
   'includes.title': 'Everything your invitation includes',
   'includes.subtitle': 'Each invitation is a unique, fast and fully responsive web page.',
@@ -143,6 +157,16 @@ const EN: Dict = {
   'inc.itinerary.d': 'Schedule for ceremony, cocktail and reception.',
   'inc.whatsapp.t': 'Easy sharing',
   'inc.whatsapp.d': 'Direct link to share on WhatsApp and social media.',
+  'photos.title': 'Your guests\' photo album',
+  'photos.subtitle': 'A QR code on every table: guests upload their photos and they land straight in your Google Drive. No apps, no chasing anyone on WhatsApp.',
+  'photos.s1.t': 'Guests scan the QR',
+  'photos.s1.d': 'Right from the table card, with their phone camera. Nothing to install.',
+  'photos.s2.t': 'They upload their photos',
+  'photos.s2.d': 'Up to 15 photos per upload, as many times as they like, all night long.',
+  'photos.s3.t': 'Straight to your Drive',
+  'photos.s3.d': 'Every photo in one Google Drive folder, named after the guest who took it.',
+  'photos.note': 'Includes a private portal with an access code, a downloadable QR and print-ready table cards.',
+  'photos.cta': 'I want it for my event',
   'templates.title': 'Templates for every occasion',
   'templates.subtitle': '30 pastel styles, ready to customize for your event.',
   'templates.weddings': 'Weddings',
@@ -179,6 +203,8 @@ const EN: Dict = {
   'feat.unlimitedGuests': 'Unlimited guests',
   'feat.priority': 'Priority support',
   'feat.link2y': 'Link active for 2 years',
+  'feat.photoAlbum': 'QR photo album straight to your Google Drive',
+  'feat.tableCards': 'Print-ready QR table cards',
   'cta.title': 'Ready to create your invitation?',
   'cta.subtitle': 'Message us and we design your digital invitation in under 48 hours.',
   'cta.button': 'Message us on WhatsApp',
@@ -192,16 +218,22 @@ const DICTS: Record<Lang, Dict> = { es: ES, en: EN };
 
 @Injectable({ providedIn: 'root' })
 export class I18nService {
-  readonly lang = signal<Lang>('es');
+  readonly lang = signal<Lang>('en');
 
   constructor() {
     const saved = (typeof localStorage !== 'undefined' && localStorage.getItem('lang')) as Lang | null;
     if (saved === 'es' || saved === 'en') this.lang.set(saved);
+    this.syncDocument();
   }
 
   setLang(l: Lang) {
     this.lang.set(l);
     if (typeof localStorage !== 'undefined') localStorage.setItem('lang', l);
+    this.syncDocument();
+  }
+
+  private syncDocument() {
+    if (typeof document !== 'undefined') document.documentElement.lang = this.lang();
   }
 
   toggle() {

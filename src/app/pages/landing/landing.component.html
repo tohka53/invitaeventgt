@@ -5,6 +5,7 @@
     <a class="nav__logo" routerLink="/">{{ brand }}</a>
     <div class="nav__links">
       <a href="#includes">{{ i18n.t('nav.includes') }}</a>
+      <a href="#photos">{{ i18n.t('nav.photos') }}</a>
       <a href="#pricing">{{ i18n.t('nav.pricing') }}</a>
       <button class="lang" (click)="i18n.toggle()">{{ i18n.lang() === 'es' ? 'EN' : 'ES' }}</button>
       <a class="nav__cta" routerLink="/admin">{{ i18n.t('nav.admin') }}</a>
@@ -23,7 +24,7 @@
       </div>
       <div class="hero__stats">
         <div><strong>30+</strong><span>{{ i18n.t('hero.stat1') }}</span></div>
-        <div><strong>3</strong><span>{{ i18n.t('hero.stat2') }}</span></div>
+        <div><strong>∞</strong><span>{{ i18n.t('hero.stat2') }}</span></div>
         <div><strong>24/7</strong><span>{{ i18n.t('hero.stat3') }}</span></div>
       </div>
     </div>
@@ -43,6 +44,28 @@
         <p>{{ i18n.t(f.d) }}</p>
       </div>
     </div>
+  </section>
+
+  <!-- ÁLBUM DE FOTOS -->
+  <section class="section section--alt" id="photos">
+    <svg class="photos__camera" viewBox="0 0 320 250" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M160 225H40Q14 225 14 199V76Q14 50 40 50H112L121 33Q125 26 133 26H187Q195 26 199 33L208 50H280Q306 50 306 76V199Q306 225 280 225H160A80 80 0 1 1 160 65A80 80 0 1 1 160 225"/>
+      <path d="M36 50V44Q36 40 40 40H62Q66 40 66 44V50"/>
+      <circle cx="272" cy="78" r="9"/>
+      <rect x="118" y="103" width="24" height="24" rx="3"/><rect x="178" y="103" width="24" height="24" rx="3"/><rect x="118" y="163" width="24" height="24" rx="3"/>
+      <path d="M180 165h8v8h-8zM196 175h6v12M178 185h10"/>
+    </svg>
+    <h2 class="section__title">{{ i18n.t('photos.title') }}</h2>
+    <p class="section__sub">{{ i18n.t('photos.subtitle') }}</p>
+    <ol class="steps">
+      <li class="step" *ngFor="let s of photoSteps; let i = index">
+        <span class="step__n">{{ i + 1 }}</span>
+        <h3>{{ i18n.t(s.t) }}</h3>
+        <p>{{ i18n.t(s.d) }}</p>
+      </li>
+    </ol>
+    <p class="photos__note">{{ i18n.t('photos.note') }}</p>
+    <a class="btn btn--solid" [href]="whatsappLink" target="_blank" rel="noopener">{{ i18n.t('photos.cta') }}</a>
   </section>
 
   <!-- PRECIOS -->
@@ -75,7 +98,7 @@
     <div class="footer__brand">{{ brand }}</div>
     <p>{{ i18n.t('footer.tagline') }}</p>
     <small>© {{ year }} {{ brand }}. {{ i18n.t('footer.rights') }}</small>
-    <small class="footer__legal"><a href="/privacidad">Política de privacidad</a> · <a href="/terminos">Términos del servicio</a></small>
-    <small class="footer__made">Hecho por <a href="https://www.techsolutionsgt.dev/" target="_blank" rel="noopener">techsolutionsgt.dev</a></small>
+    <small class="footer__legal"><a href="/privacidad">{{ i18n.lang() === 'es' ? 'Política de privacidad' : 'Privacy policy' }}</a> · <a href="/terminos">{{ i18n.lang() === 'es' ? 'Términos del servicio' : 'Terms of service' }}</a></small>
+    <small class="footer__made">{{ i18n.lang() === 'es' ? 'Hecho por' : 'Made by' }} <a href="https://www.techsolutionsgt.dev/" target="_blank" rel="noopener">techsolutionsgt.dev</a></small>
   </footer>
 </div>
