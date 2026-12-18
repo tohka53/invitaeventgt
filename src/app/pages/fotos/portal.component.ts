@@ -9,6 +9,7 @@ import {
   formatDate,
   initials,
   photoError,
+  weddingDate,
 } from '../../core/photos.service';
 import { downloadBlob, qrPng, qrSvg } from '../../core/qr';
 
@@ -42,6 +43,11 @@ export class PortalComponent implements OnInit {
   qr = computed<SafeHtml>(() => {
     const url = this.guestUrl();
     return url ? this.sanitizer.bypassSecurityTrustHtml(qrSvg(url, { monogram: this.monogram() })) : '';
+  });
+  weddingDay = computed(() => weddingDate(this.album()?.event_date));
+  caption = computed(() => {
+    const a = this.album();
+    return a ? { title: a.title, date: this.weddingDay() || undefined } : undefined;
   });
   expires = computed(() => {
     const a = this.album();
@@ -143,7 +149,7 @@ export class PortalComponent implements OnInit {
     if (!a) return;
     this.busy.set('png');
     try {
-      downloadBlob(await qrPng(this.guestUrl(), { monogram: this.monogram(), size: 2000 }), `qr-${a.slug}.png`);
+      downloadBlob(await qrPng(this.guestUrl(), { monogram: this.monogram(), size: 2000, caption: this.caption() }), `qr-${a.slug}.png`);
     } finally {
       this.busy.set('');
     }
@@ -152,7 +158,7 @@ export class PortalComponent implements OnInit {
   downloadSvg() {
     const a = this.album();
     if (!a) return;
-    const svg = qrSvg(this.guestUrl(), { monogram: this.monogram() });
+    const svg = qrSvg(this.guestUrl(), { monogram: this.monogram(), caption: this.caption() });
     downloadBlob(new Blob([svg], { type: 'image/svg+xml' }), `qr-${a.slug}.svg`);
   }
 

@@ -4,7 +4,10 @@ export interface QrOptions {
   color?: string;
   monogram?: string;
   margin?: number;
+  caption?: { title: string; date?: string };
 }
+
+const MUTED = '#5E6450';
 
 const DEFAULT_COLOR = '#2F3820';
 
@@ -56,10 +59,17 @@ export function qrSvg(text: string, opts: QrOptions = {}): string {
     ? `<circle cx="${c}" cy="${c}" r="${r.toFixed(2)}" fill="#FFFFFF" stroke="${color}" stroke-width="${(n * 0.014).toFixed(3)}"/>` +
       `<text x="${c}" y="${(c + r * 0.08).toFixed(2)}" text-anchor="middle" dominant-baseline="central" font-family="'Great Vibes', cursive" font-size="${(r * 1.02).toFixed(2)}" fill="${color}">${escapeXml(opts.monogram)}</text>`
     : '';
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" role="img" aria-label="Código QR">` +
-    `<rect width="${size}" height="${size}" fill="#FFFFFF"/>` +
+  const capH = opts.caption ? size * (opts.caption.date ? 0.3 : 0.2) : 0;
+  const caption = opts.caption
+    ? `<text x="${c}" y="${(size + capH * (opts.caption.date ? 0.36 : 0.5)).toFixed(2)}" text-anchor="middle" dominant-baseline="central" font-family="'Great Vibes', cursive" font-size="${(size * 0.095).toFixed(2)}" fill="${color}">${escapeXml(opts.caption.title)}</text>` +
+      (opts.caption.date
+        ? `<text x="${c}" y="${(size + capH * 0.78).toFixed(2)}" text-anchor="middle" dominant-baseline="central" font-family="Montserrat, sans-serif" font-weight="500" font-size="${(size * 0.034).toFixed(2)}" letter-spacing="${(size * 0.012).toFixed(2)}" fill="${MUTED}">${escapeXml(opts.caption.date)}</text>`
+        : '')
+    : '';
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${(size + capH).toFixed(2)}" role="img" aria-label="Código QR">` +
+    `<rect width="${size}" height="${(size + capH).toFixed(2)}" fill="#FFFFFF"/>` +
     `<path transform="translate(${margin} ${margin})" shape-rendering="crispEdges" fill="${color}" d="${pathData(m)}"/>` +
-    badge +
+    badge + caption +
     `</svg>`;
 }
 
@@ -72,14 +82,15 @@ export async function qrPng(text: string, opts: QrOptions & { size?: number } = 
   const px = scale * total;
   const color = opts.color ?? DEFAULT_COLOR;
 
+  const capH = opts.caption ? Math.round(px * (opts.caption.date ? 0.3 : 0.2)) : 0;
   const canvas = document.createElement('canvas');
   canvas.width = px;
-  canvas.height = px;
+  canvas.height = px + capH;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('canvas_unavailable');
 
   ctx.fillStyle = '#FFFFFF';
-  ctx.fillRect(0, 0, px, px);
+  ctx.fillRect(0, 0, px, px + capH);
   ctx.fillStyle = color;
   m.forEach((row, y) => row.forEach((dark, x) => {
     if (dark) ctx.fillRect((x + margin) * scale, (y + margin) * scale, scale, scale);
@@ -104,6 +115,26 @@ export async function qrPng(text: string, opts: QrOptions & { size?: number } = 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(opts.monogram, center, center + r * 0.08);
+  }
+
+  if (opts.caption) {
+    const titlePx = Math.round(px * 0.095);
+    const datePx = Math.round(px * 0.034);
+    try {
+      await (document as any).fonts?.load(`${titlePx}px "Great Vibes"`);
+      await (document as any).fonts?.load(`500 ${datePx}px "Montserrat"`);
+    } catch { }
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = color;
+    ctx.font = `${titlePx}px "Great Vibes", cursive`;
+    ctx.fillText(opts.caption.title, px / 2, px + capH * (opts.caption.date ? 0.36 : 0.5));
+    if (opts.caption.date) {
+      ctx.fillStyle = MUTED;
+      ctx.font = `500 ${datePx}px "Montserrat", sans-serif`;
+      if ('letterSpacing' in ctx) (ctx as any).letterSpacing = `${Math.round(px * 0.012)}px`;
+      ctx.fillText(opts.caption.date, px / 2, px + capH * 0.78);
+    }
   }
 
   return new Promise((resolve, reject) =>
