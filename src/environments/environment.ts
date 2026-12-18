@@ -13,4 +13,5 @@ export const environment = {
   whatsapp: '50212345678',
   // Marca
   brand: 'InvitaEventGT',
+  contactEmail: '',
 };

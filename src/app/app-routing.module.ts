@@ -48,6 +48,16 @@ const routes: Routes = [
     loadComponent: () => import('./pages/fotos/tarjeta.component').then(m => m.TarjetaComponent),
   },
   {
+    path: 'privacidad',
+    loadComponent: () => import('./pages/legal/legal.component').then(m => m.LegalComponent),
+    data: { page: 'privacidad' },
+  },
+  {
+    path: 'terminos',
+    loadComponent: () => import('./pages/legal/legal.component').then(m => m.LegalComponent),
+    data: { page: 'terminos' },
+  },
+  {
     path: 'admin/login',
     loadComponent: () => import('./admin/login.component').then(m => m.LoginComponent),
   },

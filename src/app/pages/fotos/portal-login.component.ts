@@ -17,7 +17,7 @@ import { environment } from '../../../environments/environment';
         <p class="ft-split__names">Tus fotos, en un solo lugar</p>
         <p class="ft-split__tag">Todas las fotos de tus invitados, en tu nube, sin perseguir a nadie por WhatsApp.</p>
       </div>
-      <p class="ft-split__foot">Un servicio de {{ brand }}</p>
+      <p class="ft-split__foot">Un servicio de {{ brand }} · <a href="/privacidad" style="color:inherit">Privacidad</a> · <a href="/terminos" style="color:inherit">Términos</a></p>
     </aside>
 
     <main class="ft-split__main">

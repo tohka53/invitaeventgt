@@ -1,6 +1,8 @@
 {
   "rewrites": [
     { "source": "/ver", "destination": "/index.html" },
+    { "source": "/privacidad", "destination": "/index.html" },
+    { "source": "/terminos", "destination": "/index.html" },
     { "source": "/plantillas", "destination": "/index.html" },
     { "source": "/p/:path*", "destination": "/index.html" },
     { "source": "/i/:path*", "destination": "/index.html" },
