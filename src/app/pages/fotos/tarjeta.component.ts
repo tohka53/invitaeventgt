@@ -35,7 +35,7 @@ const SPRIG = '<path d="M6 84C50 82 100 44 152 10"/><path d="M19.4 82.4Q29.8 97.
                   </div>
                   <div class="ft-tcard__text">
                     <p class="ft-tcard__caps">Compartí tus fotos con nosotros</p>
-                    <p class="ft-tcard__body">Escaneá el código con la cámara de tu celular y subí tus favoritas de hoy.</p>
+                    <p class="ft-tcard__body">Queremos ver nuestra boda a través de tus ojos.</p>
                   </div>
                   <div class="ft-tcard__sign">
                     <p class="ft-tcard__love">Con amor,</p>
