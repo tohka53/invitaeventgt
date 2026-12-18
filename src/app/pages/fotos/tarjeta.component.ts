@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { PhotosService, PortalAlbum, photoError } from '../../core/photos.service';
+import { PhotosService, PortalAlbum, initials, photoError } from '../../core/photos.service';
 import { pathData, qrModules } from '../../core/qr';
 
 const CAMERA = 'M160 225H40Q14 225 14 199V76Q14 50 40 50H112L121 33Q125 26 133 26H187Q195 26 199 33L208 50H280Q306 50 306 76V199Q306 225 280 225H160A80 80 0 1 1 160 65A80 80 0 1 1 160 225';
@@ -66,6 +66,10 @@ export class TarjetaComponent implements OnInit {
   sprig: SafeHtml = this.sanitizer.bypassSecurityTrustHtml(
     `<svg viewBox="0 0 160 90" fill="none" stroke="#4B5A2A" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SPRIG}</svg>`);
 
+  monogram = computed(() => {
+    const a = this.album();
+    return a ? (a.monogram || initials(a.title)).replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g, '') : '';
+  });
   url = computed(() => {
     const a = this.album();
     return a ? this.photos.guestUrl(a.slug) : '';
@@ -78,7 +82,9 @@ export class TarjetaComponent implements OnInit {
     const n = m.length;
     const qr = `<svg x="107" y="92" width="106" height="106" viewBox="-2 -2 ${n + 4} ${n + 4}" role="img" aria-label="Código QR para subir fotos">` +
       `<rect x="-2" y="-2" width="${n + 4}" height="${n + 4}" fill="#FFFFFF"/>` +
-      `<path shape-rendering="crispEdges" fill="#2F3820" d="${pathData(m)}"/></svg>`;
+      `<path shape-rendering="crispEdges" fill="#2F3820" d="${pathData(m)}"/>` +
+      `<circle cx="${n / 2}" cy="${n / 2}" r="${(n * 0.145).toFixed(2)}" fill="#FFFFFF" stroke="#4B5A2A" stroke-width="${(n * 0.018).toFixed(2)}"/>` +
+      `<text x="${n / 2}" y="${(n / 2 + n * 0.012).toFixed(2)}" text-anchor="middle" dominant-baseline="central" font-family="'Great Vibes', cursive" font-size="${(n * 0.15).toFixed(2)}" fill="#4B5A2A">${this.monogram()}</text></svg>`;
     return this.sanitizer.bypassSecurityTrustHtml(
       `<svg viewBox="0 0 320 250" fill="none" stroke="#2F3820" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">` +
       `<path d="${CAMERA}"/><path d="M36 50V44Q36 40 40 40H62Q66 40 66 44V50"/><circle cx="272" cy="78" r="9"/>` +
