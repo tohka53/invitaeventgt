@@ -5,7 +5,7 @@ export type Provider = 'google' | 'onedrive';
 export const SB_URL = Deno.env.get('SUPABASE_URL') ?? '';
 export const APP_URL = (Deno.env.get('APP_URL') ?? '').replace(/\/+$/, '');
 export const CALLBACK_URL = `${SB_URL}/functions/v1/photos-oauth/callback`;
-export const BUCKET = 'event-photos';
+export const CHUNK_SIZE = 3932160;
 
 export function admin(): SupabaseClient {
   return createClient(SB_URL, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '', {
@@ -111,44 +111,81 @@ export async function createFolder(p: Provider, accessToken: string, name: strin
   return { id: d.id, name: d.name, url: d.webUrl };
 }
 
-export async function uploadFile(
+export async function startSession(
   p: Provider,
   accessToken: string,
   folderId: string,
   name: string,
-  blob: Blob,
+  size: number,
+  type: string,
 ): Promise<string> {
-  const type = blob.type || 'image/jpeg';
   if (p === 'google') {
-    const init = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id', {
+    const res = await fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&fields=id', {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${accessToken}`,
         'Content-Type': 'application/json; charset=UTF-8',
         'X-Upload-Content-Type': type,
-        'X-Upload-Content-Length': String(blob.size),
+        'X-Upload-Content-Length': String(size),
       },
       body: JSON.stringify({ name, parents: [folderId] }),
     });
-    const location = init.headers.get('Location');
-    if (!init.ok || !location) {
-      const t = await init.text();
-      throw new Error(`drive_init_error: ${init.status} ${t.slice(0, 200)}`);
+    const location = res.headers.get('Location');
+    if (!res.ok || !location) {
+      const t = await res.text();
+      throw new Error(`drive_session_error: ${res.status} ${t.slice(0, 200)}`);
     }
-    const put = await fetch(location, { method: 'PUT', headers: { 'Content-Type': type }, body: blob });
-    const d = await put.json().catch(() => ({}));
-    if (!put.ok || !d.id) throw new Error(`drive_upload_error: ${put.status} ${d?.error?.message ?? ''}`);
-    return d.id;
+    return location;
   }
-  const url = `https://graph.microsoft.com/v1.0/me/drive/items/${encodeURIComponent(folderId)}:/${encodeURIComponent(name)}:/content?@microsoft.graph.conflictBehavior=rename`;
+  const url = `https://graph.microsoft.com/v1.0/me/drive/items/${encodeURIComponent(folderId)}:/${encodeURIComponent(name)}:/createUploadSession`;
   const res = await fetch(url, {
-    method: 'PUT',
-    headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': type },
-    body: blob,
+    method: 'POST',
+    headers: { Authorization: `Bearer ${accessToken}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ item: { '@microsoft.graph.conflictBehavior': 'rename' } }),
   });
   const d = await res.json().catch(() => ({}));
-  if (!res.ok || !d.id) throw new Error(`onedrive_upload_error: ${res.status} ${d?.error?.message ?? ''}`);
-  return d.id;
+  if (!res.ok || !d.uploadUrl) throw new Error(`onedrive_session_error: ${res.status} ${d?.error?.message ?? ''}`);
+  return d.uploadUrl;
+}
+
+export interface ChunkResult {
+  done: boolean;
+  next: number;
+  remoteId?: string;
+}
+
+export async function putChunk(
+  p: Provider,
+  sessionUri: string,
+  bytes: Uint8Array,
+  offset: number,
+  total: number,
+): Promise<ChunkResult> {
+  const end = offset + bytes.byteLength - 1;
+  const res = await fetch(sessionUri, {
+    method: 'PUT',
+    headers: {
+      'Content-Length': String(bytes.byteLength),
+      'Content-Range': `bytes ${offset}-${end}/${total}`,
+    },
+    body: bytes,
+  });
+  if (res.status === 200 || res.status === 201) {
+    const d = await res.json().catch(() => ({}));
+    return { done: true, next: total, remoteId: d.id };
+  }
+  if (p === 'google' && res.status === 308) {
+    const range = res.headers.get('Range');
+    const m = range?.match(/bytes=0-(\d+)/);
+    return { done: false, next: m ? Number(m[1]) + 1 : 0 };
+  }
+  if (p === 'onedrive' && res.status === 202) {
+    const d = await res.json().catch(() => ({}));
+    const nextRange: string | undefined = d?.nextExpectedRanges?.[0];
+    return { done: false, next: nextRange ? Number(nextRange.split('-')[0]) : end + 1 };
+  }
+  const t = await res.text().catch(() => '');
+  throw new Error(`chunk_error: ${res.status} ${t.slice(0, 200)}`);
 }
 
 export async function accountName(p: Provider, t: TokenResponse): Promise<string | null> {

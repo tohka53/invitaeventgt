@@ -66,17 +66,18 @@ create table if not exists public.photo_uploads (
   album_id      uuid not null references public.photo_albums(id) on delete cascade,
   batch_id      uuid not null references public.photo_batches(id) on delete cascade,
   guest_name    text,
-  storage_path  text unique not null,
-  status        text not null default 'pending' check (status in ('pending', 'syncing', 'synced', 'failed')),
-  attempts      int not null default 0,
-  claimed_at    timestamptz,
+  file_name     text not null,
+  size_bytes    bigint not null check (size_bytes > 0 and size_bytes <= 52428800),
+  provider      text not null check (provider in ('google', 'onedrive')),
+  session_uri   text,
+  status        text not null default 'uploading' check (status in ('uploading', 'done', 'failed')),
   remote_id     text,
   last_error    text,
   created_at    timestamptz not null default now(),
-  synced_at     timestamptz
+  completed_at  timestamptz
 );
 create index if not exists photo_uploads_album_idx on public.photo_uploads(album_id, status);
-create index if not exists photo_uploads_status_idx on public.photo_uploads(status, created_at);
+create index if not exists photo_uploads_batch_idx on public.photo_uploads(batch_id);
 
 create table if not exists public.photo_login_attempts (
   id          bigserial primary key,
@@ -249,15 +250,13 @@ begin
     'folder_url', a.folder_url,
     'connected', a.connected_at is not null,
     'stats', jsonb_build_object(
-      'photos',  (select count(*) from public.photo_uploads u where u.album_id = a.id),
-      'synced',  (select count(*) from public.photo_uploads u where u.album_id = a.id and u.status = 'synced'),
-      'pending', (select count(*) from public.photo_uploads u where u.album_id = a.id and u.status in ('pending', 'syncing')),
+      'photos',  (select count(*) from public.photo_uploads u where u.album_id = a.id and u.status = 'done'),
       'failed',  (select count(*) from public.photo_uploads u where u.album_id = a.id and u.status = 'failed'),
       'guests',  (
         select count(distinct coalesce(nullif(lower(trim(b.guest_name)), ''), b.id::text))
         from public.photo_batches b
         where b.album_id = a.id
-          and exists (select 1 from public.photo_uploads u where u.batch_id = b.id)
+          and exists (select 1 from public.photo_uploads u where u.batch_id = b.id and u.status = 'done')
       )
     )
   ) into v_out
@@ -284,8 +283,6 @@ begin
   update public.photo_albums
   set provider = null, provider_account = null, folder_id = null, folder_name = null, folder_url = null, connected_at = null
   where id = v_album;
-  update public.photo_uploads set status = 'pending', claimed_at = null
-  where album_id = v_album and status = 'syncing';
 end $$;
 
 create or replace function public.photo_portal_logout(p_token uuid)
@@ -295,9 +292,10 @@ language sql security definer set search_path = public as $$
 $$;
 
 create or replace function public.photo_album_public(p_slug text)
-returns table (album_id uuid, title text, monogram text, is_open boolean, max_per_batch int)
+returns table (album_id uuid, title text, monogram text, is_open boolean, is_ready boolean, max_per_batch int)
 language sql stable security definer set search_path = public as $$
-  select a.id, a.title, a.monogram, (a.uploads_open and a.expires_at > now()), a.max_per_batch
+  select a.id, a.title, a.monogram, (a.uploads_open and a.expires_at > now()),
+         (a.connected_at is not null and a.folder_id is not null), a.max_per_batch
   from public.photo_albums a
   where a.slug = lower(trim(p_slug))
   limit 1;
@@ -315,6 +313,9 @@ begin
   if v_album.id is null or not v_album.uploads_open or v_album.expires_at <= now() then
     raise exception 'album_closed' using errcode = 'P0001';
   end if;
+  if v_album.connected_at is null or v_album.folder_id is null then
+    raise exception 'album_not_ready' using errcode = 'P0001';
+  end if;
   if p_count is null or p_count < 1 or p_count > v_album.max_per_batch then
     raise exception 'invalid_count' using errcode = 'P0001';
   end if;
@@ -330,93 +331,25 @@ begin
   return query select v_batch, v_album.id;
 end $$;
 
-create or replace function public.photo_can_upload(p_name text)
-returns boolean
-language plpgsql stable security definer set search_path = public, storage as $$
-declare
-  v_parts text[] := string_to_array(coalesce(p_name, ''), '/');
-  v_batch public.photo_batches;
-  v_count int;
-begin
-  if coalesce(array_length(v_parts, 1), 0) <> 3 then
-    return false;
-  end if;
-  select * into v_batch
-  from public.photo_batches b
-  where b.id::text = v_parts[2]
-    and b.album_id::text = v_parts[1]
-    and b.created_at > now() - interval '2 hours';
-  if v_batch.id is null then
-    return false;
-  end if;
-  if not exists (
-    select 1 from public.photo_albums a
-    where a.id = v_batch.album_id and a.uploads_open and a.expires_at > now()
-  ) then
-    return false;
-  end if;
-  select count(*) into v_count
-  from storage.objects o
-  where o.bucket_id = 'event-photos'
-    and o.name like v_parts[1] || '/' || v_parts[2] || '/%';
-  return v_count < v_batch.expected;
-end $$;
-
-create or replace function public.photo_register_upload(p_batch uuid, p_path text)
-returns void
-language plpgsql security definer set search_path = public, storage as $$
-declare
-  v_batch public.photo_batches;
-begin
-  select * into v_batch from public.photo_batches b where b.id = p_batch;
-  if v_batch.id is null or p_path not like v_batch.album_id::text || '/' || v_batch.id::text || '/%' then
-    raise exception 'invalid_upload' using errcode = 'P0001';
-  end if;
-  if not exists (select 1 from storage.objects o where o.bucket_id = 'event-photos' and o.name = p_path) then
-    raise exception 'object_missing' using errcode = 'P0001';
-  end if;
-  insert into public.photo_uploads (album_id, batch_id, guest_name, storage_path)
-  values (v_batch.album_id, v_batch.id, v_batch.guest_name, p_path)
-  on conflict (storage_path) do nothing;
-end $$;
-
-create or replace function public.photo_claim_uploads(p_limit int default 25)
-returns setof public.photo_uploads
-language sql volatile security definer set search_path = public as $$
-  update public.photo_uploads u
-  set status = 'syncing', claimed_at = now()
-  where u.id in (
-    select x.id
-    from public.photo_uploads x
-    join public.photo_albums a on a.id = x.album_id
-    where a.connected_at is not null
-      and a.folder_id is not null
-      and (x.status = 'pending' or (x.status = 'syncing' and x.claimed_at < now() - interval '10 minutes'))
-    order by x.created_at
-    limit greatest(1, least(coalesce(p_limit, 25), 100))
-    for update of x skip locked
-  )
-  returning u.*;
-$$;
-
 create or replace function public.photo_cleanup()
 returns void
 language sql security definer set search_path = public as $$
   delete from public.photo_portal_sessions where expires_at < now();
   delete from public.photo_oauth_states where created_at < now() - interval '1 hour';
   delete from public.photo_login_attempts where created_at < now() - interval '1 day';
+  update public.photo_uploads
+  set status = 'failed', session_uri = null, last_error = coalesce(last_error, 'abandoned')
+  where status = 'uploading' and created_at < now() - interval '1 day';
 $$;
 
 revoke all on function public.photo_hash(text) from public, anon, authenticated;
 revoke all on function public.photo_new_code() from public, anon, authenticated;
 revoke all on function public.photo_session_album(uuid) from public, anon, authenticated;
-revoke all on function public.photo_claim_uploads(int) from public, anon, authenticated;
 revoke all on function public.photo_cleanup() from public, anon, authenticated;
 revoke all on function public.photo_album_create(text, text, text, uuid) from public, anon;
 revoke all on function public.photo_album_regenerate_code(uuid) from public, anon;
 
 grant execute on function public.photo_session_album(uuid) to service_role;
-grant execute on function public.photo_claim_uploads(int) to service_role;
 grant execute on function public.photo_cleanup() to service_role;
 grant execute on function public.photo_album_create(text, text, text, uuid) to authenticated;
 grant execute on function public.photo_album_regenerate_code(uuid) to authenticated;
@@ -427,29 +360,4 @@ grant execute on function public.photo_portal_disconnect(uuid) to anon, authenti
 grant execute on function public.photo_portal_logout(uuid) to anon, authenticated;
 grant execute on function public.photo_album_public(text) to anon, authenticated;
 grant execute on function public.photo_start_batch(text, int, text) to anon, authenticated;
-grant execute on function public.photo_can_upload(text) to anon, authenticated;
-grant execute on function public.photo_register_upload(uuid, text) to anon, authenticated;
 grant execute on function public.photo_request_ip() to anon, authenticated;
-
-insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('event-photos', 'event-photos', false, 20971520, array['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/heif'])
-on conflict (id) do update
-set public = false,
-    file_size_limit = excluded.file_size_limit,
-    allowed_mime_types = excluded.allowed_mime_types;
-
-drop policy if exists event_photos_guest_insert on storage.objects;
-create policy event_photos_guest_insert on storage.objects
-  for insert to anon, authenticated
-  with check (bucket_id = 'event-photos' and public.photo_can_upload(name));
-
-drop policy if exists event_photos_owner_read on storage.objects;
-create policy event_photos_owner_read on storage.objects
-  for select to authenticated
-  using (
-    bucket_id = 'event-photos'
-    and exists (
-      select 1 from public.photo_albums a
-      where a.id::text = split_part(name, '/', 1) and a.owner_id = auth.uid()
-    )
-  );

@@ -9,7 +9,7 @@ interface Pick {
   done: boolean;
 }
 
-type State = 'loading' | 'missing' | 'closed' | 'error' | 'ready' | 'uploading' | 'done';
+type State = 'loading' | 'missing' | 'closed' | 'notready' | 'error' | 'ready' | 'uploading' | 'done';
 
 const GUEST_KEY = 'ft_guest_name';
 
@@ -50,7 +50,7 @@ export class SubirComponent implements OnInit, OnDestroy {
       const a = await this.photos.album(this.slug);
       if (!a) { this.state.set('missing'); return; }
       this.album.set(a);
-      this.state.set(a.is_open ? 'ready' : 'closed');
+      this.state.set(!a.is_open ? 'closed' : a.is_ready ? 'ready' : 'notready');
     } catch (e) {
       this.error.set(photoError(e));
       this.state.set('error');
@@ -101,20 +101,19 @@ export class SubirComponent implements OnInit, OnDestroy {
     try { localStorage.setItem(GUEST_KEY, name); } catch { }
 
     try {
-      const { batch_id, album_id } = await this.photos.startBatch(this.slug, todo.length, name);
+      const { batch_id } = await this.photos.startBatch(this.slug, todo.length, name);
       const queue = [...todo];
       const worker = async () => {
         while (queue.length) {
           const item = queue.shift()!;
           const blob = await compressImage(item.file);
-          await this.photos.uploadOne(album_id, batch_id, blob, item.file.name);
+          await this.photos.uploadToDrive(batch_id, blob, item.file.name);
           item.done = true;
           this.picks.update(list => [...list]);
           this.uploaded.update(n => n + 1);
         }
       };
       await Promise.all(Array.from({ length: Math.min(3, todo.length) }, worker));
-      this.photos.kickSync();
       this.lastCount.set(todo.length);
       this.clear();
       this.state.set('done');

@@ -9,13 +9,12 @@ export interface PhotoAlbumPublic {
   title: string;
   monogram: string;
   is_open: boolean;
+  is_ready: boolean;
   max_per_batch: number;
 }
 
 export interface PortalStats {
   photos: number;
-  synced: number;
-  pending: number;
   failed: number;
   guests: number;
 }
@@ -36,14 +35,6 @@ export interface PortalAlbum {
   stats: PortalStats;
 }
 
-export interface PortalPhoto {
-  id: string;
-  guest_name: string | null;
-  created_at: string;
-  status: string;
-  url: string | null;
-}
-
 export interface AdminAlbum {
   id: string;
   event_id: string | null;
@@ -61,7 +52,6 @@ export interface AdminAlbum {
 }
 
 const TOKEN_KEY = 'ft_portal_token';
-const BUCKET = 'event-photos';
 
 export const PROVIDER_NAMES: Record<PhotoProvider, string> = {
   google: 'Google Drive',
@@ -98,23 +88,25 @@ export function photoError(e: unknown): string {
   const m = String((e as any)?.message ?? e ?? '');
   if (m.includes('too_many_attempts')) return 'Demasiados intentos. Esperá 15 minutos y probá de nuevo.';
   if (m.includes('album_closed')) return 'Este álbum ya no está recibiendo fotos.';
+  if (m.includes('album_not_ready')) return 'Los novios todavía están conectando su Google Drive. Probá de nuevo en un rato.';
+  if (/start_failed|chunk_failed|invalid_upload/.test(m)) return 'No pudimos enviar la foto a Google Drive. Intentá de nuevo.';
   if (m.includes('invalid_count')) return 'Podés subir hasta 15 fotos por carga.';
   if (m.includes('too_many_batches')) return 'Subiste muchas tandas seguidas. Esperá un rato y probá de nuevo.';
   if (m.includes('invalid_session')) return 'Tu sesión venció. Ingresá tu código de nuevo.';
-  if (m.includes('not_configured')) return 'La conexión con la nube todavía no está habilitada. Mientras tanto las fotos se guardan aquí y podés descargarlas.';
-  if (/exceeded|too large|413/i.test(m)) return 'Una de las fotos es demasiado grande (máximo 20 MB).';
+  if (m.includes('not_configured')) return 'La conexión con Google Drive todavía no está habilitada. Te avisamos en cuanto esté lista.';
+  if (/invalid_file|exceeded|too large|413/i.test(m)) return 'Una de las fotos es demasiado grande (máximo 50 MB).';
   if (/mime|content type|415/i.test(m)) return 'Una de las fotos tiene un formato que no se acepta. Usá JPG, PNG o HEIC.';
   if (/Failed to fetch|NetworkError|Load failed/i.test(m)) return 'No hay conexión con el servidor. Revisá tu internet e intentá de nuevo.';
   if (m.includes('duplicate key') && m.includes('slug')) return 'Ese link ya está en uso. Cambiá el slug.';
   return 'Algo salió mal. Intentá de nuevo en un momento.';
 }
 
-export async function compressImage(file: File, maxSide = 2560, quality = 0.86): Promise<Blob> {
+export async function compressImage(file: File, maxSide = 4096, quality = 0.9): Promise<Blob> {
   if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return file;
   try {
     const bmp = await createImageBitmap(file, { imageOrientation: 'from-image' } as ImageBitmapOptions);
     const scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
-    if (scale === 1 && file.size < 3_500_000) {
+    if (scale === 1 && file.size < 12_000_000) {
       bmp.close();
       return file;
     }
@@ -133,14 +125,6 @@ export async function compressImage(file: File, maxSide = 2560, quality = 0.86):
   } catch {
     return file;
   }
-}
-
-function extFor(blob: Blob, fallbackName = ''): string {
-  if (blob.type === 'image/png') return 'png';
-  if (blob.type === 'image/webp') return 'webp';
-  if (blob.type === 'image/heic' || /\.heic$/i.test(fallbackName)) return 'heic';
-  if (blob.type === 'image/heif' || /\.heif$/i.test(fallbackName)) return 'heif';
-  return 'jpg';
 }
 
 function contentTypeFor(blob: Blob, fallbackName = ''): string {
@@ -189,19 +173,35 @@ export class PhotosService {
     return row as { batch_id: string; album_id: string };
   }
 
-  async uploadOne(albumId: string, batchId: string, blob: Blob, originalName = ''): Promise<string> {
-    const path = `${albumId}/${batchId}/${crypto.randomUUID()}.${extFor(blob, originalName)}`;
-    const { error } = await this.sb.api.storage
-      .from(BUCKET)
-      .upload(path, blob, { contentType: contentTypeFor(blob, originalName), upsert: false, cacheControl: '3600' });
-    if (error) throw error;
-    const { error: regErr } = await this.sb.api.rpc('photo_register_upload', { p_batch: batchId, p_path: path });
-    if (regErr) throw regErr;
-    return path;
-  }
-
-  kickSync(): void {
-    fetch(`${this.functionsUrl}/photos-sync`, { method: 'POST', keepalive: true }).catch(() => { });
+  async uploadToDrive(batchId: string, blob: Blob, originalName = ''): Promise<void> {
+    const start = await this.callFunction<{ upload_id: string; chunk_size: number }>('photos-upload', {
+      batch_id: batchId,
+      name: originalName,
+      size: blob.size,
+      type: contentTypeFor(blob, originalName),
+    });
+    let offset = 0;
+    let tries = 0;
+    while (offset < blob.size) {
+      const part = blob.slice(offset, Math.min(offset + start.chunk_size, blob.size));
+      try {
+        const res = await fetch(`${this.functionsUrl}/photos-upload?upload_id=${start.upload_id}&offset=${offset}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/octet-stream', apikey: environment.supabaseAnonKey },
+          body: part,
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error((data as any)?.error || `http_${res.status}`);
+        if ((data as any).done) return;
+        const next = Number((data as any).next);
+        if (!(next > offset)) throw new Error('chunk_failed');
+        offset = next;
+        tries = 0;
+      } catch (e) {
+        if (++tries >= 3) throw e;
+        await new Promise(r => setTimeout(r, 1200 * tries));
+      }
+    }
   }
 
   async login(code: string): Promise<boolean> {
@@ -246,10 +246,6 @@ export class PhotosService {
     return data as T;
   }
 
-  photos(offset = 0): Promise<{ total: number; items: PortalPhoto[] }> {
-    return this.callFunction('photos-portal', { token: this.token, offset });
-  }
-
   async connectUrl(provider: PhotoProvider): Promise<string> {
     const data = await this.callFunction<{ url: string }>('photos-oauth', { token: this.token, provider });
     return data.url;
@@ -266,7 +262,8 @@ export class PhotosService {
       const { count } = await this.sb.api
         .from('photo_uploads')
         .select('id', { count: 'exact', head: true })
-        .eq('album_id', a.id);
+        .eq('album_id', a.id)
+        .eq('status', 'done');
       a.photos = count ?? 0;
     }));
     return albums;

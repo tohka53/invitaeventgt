@@ -19,7 +19,7 @@ interface IssuedCode {
   template: `
   <header class="top">
     <h1>Álbumes de fotos</h1>
-    <p>Crea un álbum para una boda: se genera un código de 6 dígitos que vale un mes exacto. Con ese código los novios entran a <code>/fotos</code>, conectan su Google Drive u OneDrive y descargan su QR. Los invitados suben fotos en <code>/f/slug</code>.</p>
+    <p>Crea un álbum para una boda: se genera un código de 6 dígitos que vale un mes exacto. Con ese código los novios entran a <code>/fotos</code>, conectan su Google Drive u OneDrive y descargan su QR. Los invitados suben fotos en <code>/f/slug</code> y van directo a esa carpeta.</p>
   </header>
 
   @if (!sb.configured) {
@@ -233,7 +233,7 @@ export class AlbumsComponent implements OnInit {
   }
 
   async remove(a: AdminAlbum) {
-    if (!confirm(`¿Eliminar el álbum de ${a.title}? Las fotos que ya están en su Drive no se tocan; las que aún no se copiaron se pierden.`)) return;
+    if (!confirm(`¿Eliminar el álbum de ${a.title}? Las fotos que ya están en su Drive no se tocan.`)) return;
     try {
       await this.photos.deleteAlbum(a.id);
       if (this.issued()?.albumId === a.id) this.issued.set(null);

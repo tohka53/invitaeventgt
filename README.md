@@ -90,33 +90,34 @@ supabase/schema.sql   esquema Postgres + RLS
 
 ## 8. Álbum de fotos de invitados
 
-Los invitados escanean un QR en la mesa y suben fotos (máximo 15 por carga) desde `/f/:slug`. Las fotos se guardan primero en Supabase Storage y una Edge Function las copia a la carpeta de Google Drive u OneDrive de los novios.
+Los invitados escanean un QR en la mesa y suben fotos (máximo 15 por carga) desde `/f/:slug`. Cada foto va **directo** a la carpeta de Google Drive u OneDrive de los novios: la Edge Function `photos-upload` abre una sesión de subida reanudable con la cuenta de los novios y reenvía la foto por partes de 3.75 MB; no se guarda en Supabase Storage.
 
 | Ruta | Descripción |
 |------|-------------|
 | `/admin/fotos` | Crear álbumes y generar el código de 6 dígitos (vale un mes exacto) |
+| `/admin/restablecer` | Crear contraseña nueva desde el enlace de recuperación |
 | `/fotos` | Portal de los novios: ingreso con código |
-| `/fotos/panel` | Conectar Drive/OneDrive, link, QR (PNG/SVG), fotos recibidas |
+| `/fotos/panel` | Conectar Drive/OneDrive, link, QR (PNG/SVG), conteo de fotos |
 | `/fotos/tarjeta` | Tarjeta de mesa para imprimir (carta, doblar a la mitad) |
 | `/f/:slug` | Página de subida para invitados |
 
 ### Backend
 
-1. SQL Editor: ejecutar `supabase/photos.sql` (después de `schema.sql`).
+1. SQL Editor: ejecutar `supabase/photos.sql` (después de `schema.sql`) y luego `supabase/photos-cron.sql`.
 2. Desplegar las funciones sin verificación JWT:
    ```bash
    supabase functions deploy photos-oauth --no-verify-jwt --project-ref vabjytlxjbvgktnzhybo
-   supabase functions deploy photos-sync --no-verify-jwt --project-ref vabjytlxjbvgktnzhybo
-   supabase functions deploy photos-portal --no-verify-jwt --project-ref vabjytlxjbvgktnzhybo
+   supabase functions deploy photos-upload --no-verify-jwt --project-ref vabjytlxjbvgktnzhybo
    ```
-3. SQL Editor: ejecutar `supabase/photos-cron.sql`.
-4. Secretos de las funciones:
+3. Secretos de las funciones:
    ```bash
    supabase secrets set --project-ref vabjytlxjbvgktnzhybo APP_URL=https://invitaeventgt.vercel.app
    supabase secrets set --project-ref vabjytlxjbvgktnzhybo GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=...
    supabase secrets set --project-ref vabjytlxjbvgktnzhybo MS_CLIENT_ID=... MS_CLIENT_SECRET=...
    ```
-   Redirect URI a registrar en Google Cloud y en Microsoft Entra:
+   Redirect URI a registrar en Google Cloud (OAuth client tipo Web, scope `drive.file`) y en Microsoft Entra:
    `https://vabjytlxjbvgktnzhybo.supabase.co/functions/v1/photos-oauth/callback`
+4. Authentication → URL Configuration → Redirect URLs: agregar
+   `https://invitaeventgt.vercel.app/admin/restablecer` y `http://localhost:4200/admin/restablecer`.
 
-Sin las credenciales de Google/Microsoft todo funciona igual: las fotos quedan en Supabase y los novios las ven y descargan desde `/fotos/panel`; en cuanto conectan su nube se copian solas.
+Mientras los novios no conecten su cuenta, la página de invitados muestra que el álbum está por abrir y no acepta fotos.

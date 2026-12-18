@@ -17,6 +17,10 @@
         <h1 class="ft-h1">La subida está cerrada</h1>
         <p class="ft-sub">Gracias por querer compartir tus fotos. Este álbum ya no está recibiendo fotos por aquí.</p>
       }
+      @case ('notready') {
+        <h1 class="ft-h1">El álbum está casi listo</h1>
+        <p class="ft-sub">Los novios todavía están conectando su Google Drive. Volvé a abrir este link en un rato para subir tus fotos.</p>
+      }
       @case ('error') {
         <h1 class="ft-h1">No pudimos abrir el álbum</h1>
         <p class="ft-sub">{{ error() }}</p>
@@ -112,7 +116,7 @@
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>
           @if (state() === 'uploading') { Subiendo… } @else if (pending().length) { Subir {{ pending().length }} {{ pending().length === 1 ? 'foto' : 'fotos' }} } @else { Subir fotos }
         </button>
-        <p class="ft-foot">Se guardan en el álbum de los novios. Podés subir otra tanda cuando quieras.</p>
+        <p class="ft-foot">Van directo al álbum de los novios. Podés subir otra tanda cuando quieras.</p>
       }
     }
   </main>

@@ -59,13 +59,11 @@
               <p class="ft-sub" style="font-size:12px">La creamos en tu {{ names[a.provider || 'google'] }}. Podés moverla o renombrarla; las fotos siguen llegando ahí.</p>
             </div>
           } @else {
-            <p class="ft-sub">Conectá tu cuenta y creamos automáticamente una carpeta "Fotos — {{ a.title }}" donde van a llegar todas las fotos.</p>
+            <p class="ft-sub">Conectá tu cuenta y creamos automáticamente una carpeta "Fotos — {{ a.title }}". Las fotos de tus invitados van directo ahí, sin quedar guardadas en ningún otro lado.</p>
             <button type="button" class="ft-btn" [disabled]="busy() === 'connect'" (click)="connect()">
               {{ busy() === 'connect' ? 'Abriendo…' : 'Conectar ' + names[provider()] }}
             </button>
-            @if (a.stats.pending) {
-              <p class="ft-sub" style="font-size:12px">Ya hay {{ a.stats.pending }} {{ a.stats.pending === 1 ? 'foto esperando' : 'fotos esperando' }}: se copian solas en cuanto conectes.</p>
-            }
+            <p class="ft-sub" style="font-size:12px">Hasta que conectes tu cuenta, la página de invitados les va a pedir que vuelvan en un rato.</p>
           }
         </section>
 
@@ -112,43 +110,32 @@
         </div>
 
         <div class="ft-stats">
-          <div class="ft-stat"><b>{{ a.stats.photos }}</b><small>Fotos subidas</small></div>
+          <div class="ft-stat"><b>{{ a.stats.photos }}</b><small>Fotos en tu {{ names[a.provider || provider()] }}</small></div>
           <div class="ft-stat"><b>{{ a.stats.guests }}</b><small>Invitados que participaron</small></div>
-          <div class="ft-stat"><b>{{ a.stats.synced }}</b><small>Ya en tu {{ names[a.provider || provider()] }}</small></div>
           <div class="ft-stat"><b>{{ a.max_per_batch }}</b><small>Fotos máximo por carga</small></div>
         </div>
 
-        @if (gallery().length) {
-          <div style="display:flex;flex-direction:column;gap:12px">
-            <p class="ft-sub" style="font-size:13px">
-              {{ a.connected ? 'Estas fotos se están copiando a tu carpeta.' : 'Estas fotos te esperan aquí hasta que conectes tu nube. Tocá una para descargarla.' }}
-            </p>
-            <div class="ft-gallery">
-              @for (p of gallery(); track p.id) {
-                @if (p.url) {
-                  <a [href]="p.url" target="_blank" rel="noopener" [attr.aria-label]="'Descargar foto de ' + (p.guest_name || 'invitado')">
-                    <img [src]="p.url" alt="" loading="lazy">
-                    <span>{{ p.guest_name || 'Invitado' }} · {{ shortDate(p.created_at) }}</span>
-                  </a>
-                }
-              }
+        @if (a.stats.photos && a.folder_url) {
+          <div class="ft-empty">
+            <span class="ft-icon-circle">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+            </span>
+            <div style="flex:1 1 320px;min-width:0">
+              <b>Tus fotos están en {{ a.folder_name }}</b>
+              <p>Cada foto se guarda con el nombre de quien la subió y la hora. Abrí la carpeta para verlas todas.</p>
             </div>
-            @if (gallery().length < galleryTotal()) {
-              <button type="button" class="ft-btn ft-btn--ghost ft-btn--sm" style="align-self:center" (click)="loadGallery()">Ver más</button>
-            }
+            <a class="ft-btn ft-btn--ghost ft-btn--sm" [href]="a.folder_url" target="_blank" rel="noopener">Abrir carpeta ↗</a>
           </div>
-        } @else if (!a.stats.photos) {
+        } @else {
           <div class="ft-empty">
             <span class="ft-icon-circle">
               <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg>
             </span>
             <div style="flex:1 1 320px;min-width:0">
               <b>Todavía no llegan fotos</b>
-              <p>Cuando tus invitados escaneen el QR y suban, vas a ver aquí cuántas llegaron y de quién, y aparecerán en tu carpeta.</p>
+              <p>Cuando tus invitados escaneen el QR y suban, vas a ver aquí cuántas llegaron y de cuántas personas; las fotos aparecen en tu carpeta.</p>
             </div>
           </div>
-        } @else if (a.connected && a.folder_url) {
-          <p class="ft-sub" style="font-size:13px">Todas las fotos ya están en tu carpeta. <a [href]="a.folder_url" target="_blank" rel="noopener" style="font-weight:600">Abrir carpeta ↗</a></p>
         }
       </section>
     </main>

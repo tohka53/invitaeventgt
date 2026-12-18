@@ -6,7 +6,6 @@ import {
   PhotoProvider,
   PhotosService,
   PortalAlbum,
-  PortalPhoto,
   formatDate,
   initials,
   photoError,
@@ -27,8 +26,6 @@ export class PortalComponent implements OnInit {
   names = PROVIDER_NAMES;
   album = signal<PortalAlbum | null>(null);
   provider = signal<PhotoProvider>('google');
-  gallery = signal<PortalPhoto[]>([]);
-  galleryTotal = signal(0);
   banner = signal<{ kind: 'ok' | 'error'; text: string } | null>(null);
   busy = signal('');
   copied = signal(false);
@@ -60,7 +57,7 @@ export class PortalComponent implements OnInit {
     const connected = q.get('conectado') as PhotoProvider | null;
     const err = q.get('error');
     if (connected && this.names[connected]) {
-      this.banner.set({ kind: 'ok', text: `¡Listo! ${this.names[connected]} quedó conectado. Las fotos se van a copiar a tu carpeta automáticamente.` });
+      this.banner.set({ kind: 'ok', text: `¡Listo! ${this.names[connected]} quedó conectado. Las fotos de tus invitados van a llegar directo a tu carpeta.` });
     } else if (err) {
       this.banner.set({
         kind: 'error',
@@ -78,7 +75,6 @@ export class PortalComponent implements OnInit {
       const a = await this.photos.portal();
       this.album.set(a);
       if (a.provider) this.provider.set(a.provider);
-      await this.loadGallery(true);
     } catch (e) {
       if (String((e as any)?.message ?? e).includes('invalid_session')) {
         this.photos.setToken(null);
@@ -86,19 +82,6 @@ export class PortalComponent implements OnInit {
         return;
       }
       this.banner.set({ kind: 'error', text: photoError(e) });
-    }
-  }
-
-  async loadGallery(reset = false) {
-    try {
-      const res = await this.photos.photos(reset ? 0 : this.gallery().length);
-      this.gallery.set(reset ? res.items : [...this.gallery(), ...res.items]);
-      this.galleryTotal.set(res.total);
-    } catch {
-      if (reset) {
-        this.gallery.set([]);
-        this.galleryTotal.set(0);
-      }
     }
   }
 
@@ -118,7 +101,7 @@ export class PortalComponent implements OnInit {
   }
 
   async disconnect() {
-    if (!confirm('¿Desconectar tu cuenta? Las fotos nuevas se quedarán guardadas aquí hasta que vuelvas a conectar una.')) return;
+    if (!confirm('¿Desconectar tu cuenta? Mientras no conectes otra, tus invitados no van a poder subir fotos. Las que ya están en tu carpeta no se tocan.')) return;
     this.busy.set('disconnect');
     try {
       await this.photos.disconnect();
@@ -180,9 +163,5 @@ export class PortalComponent implements OnInit {
   async logout() {
     await this.photos.logout();
     this.router.navigate(['/fotos']);
-  }
-
-  shortDate(iso: string): string {
-    return new Date(iso).toLocaleString('es-GT', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   }
 }

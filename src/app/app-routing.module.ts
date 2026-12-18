@@ -52,6 +52,10 @@ const routes: Routes = [
     loadComponent: () => import('./admin/login.component').then(m => m.LoginComponent),
   },
   {
+    path: 'admin/restablecer',
+    loadComponent: () => import('./admin/reset-password.component').then(m => m.ResetPasswordComponent),
+  },
+  {
     path: 'admin',
     loadComponent: () => import('./admin/admin.component').then(m => m.AdminComponent),
     canActivate: [authGuard],

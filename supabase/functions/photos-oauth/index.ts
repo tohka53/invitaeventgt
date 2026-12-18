@@ -94,13 +94,6 @@ async function callback(req: Request): Promise<Response> {
       .eq('id', st.album_id);
     if (upErr) throw upErr;
 
-    await db
-      .from('photo_uploads')
-      .update({ status: 'pending', attempts: 0, claimed_at: null, last_error: null })
-      .eq('album_id', st.album_id)
-      .in('status', ['failed', 'syncing']);
-
-    fetch(`${Deno.env.get('SUPABASE_URL')}/functions/v1/photos-sync`, { method: 'POST' }).catch(() => {});
     return backToPanel({ conectado: provider });
   } catch (e) {
     console.error('oauth_callback', e);
