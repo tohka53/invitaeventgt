@@ -27,6 +27,9 @@ const SPRIG = '<path d="M6 84C50 82 100 44 152 10"/><path d="M19.4 82.4Q29.8 97.
                   <div class="ft-tcard__title">
                     <p class="ft-tcard__cap">Capturá</p>
                     <p class="ft-tcard__script">el momento</p>
+                    @if (date()) {
+                      <p class="ft-tcard__date">{{ date() }}</p>
+                    }
                   </div>
                   <div class="ft-tcard__cam">
                     <span class="ft-tcard__camera" [innerHTML]="camera()"></span>
@@ -40,9 +43,6 @@ const SPRIG = '<path d="M6 84C50 82 100 44 152 10"/><path d="M19.4 82.4Q29.8 97.
                   <div class="ft-tcard__sign">
                     <p class="ft-tcard__love">Con amor,</p>
                     <p class="ft-tcard__names">{{ a.title }}</p>
-                    @if (date()) {
-                      <p class="ft-tcard__date">{{ date() }}</p>
-                    }
                   </div>
                 </div>
               </section>
