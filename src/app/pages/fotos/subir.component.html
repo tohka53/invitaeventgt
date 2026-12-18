@@ -1,0 +1,119 @@
+<div class="ft ft-guest">
+  <header class="ft-guest__hero">
+    <div class="ft-ring"><span class="ft-mono">{{ monogram() }}</span></div>
+    <p class="ft-caps" style="margin:0">{{ album()?.title }}</p>
+  </header>
+
+  <main class="ft-guest__sheet">
+    @switch (state()) {
+      @case ('loading') {
+        <p class="ft-sub ft-center">Cargando…</p>
+      }
+      @case ('missing') {
+        <h1 class="ft-h1">Álbum no encontrado</h1>
+        <p class="ft-sub">Revisá el link o escaneá de nuevo el código QR de tu mesa.</p>
+      }
+      @case ('closed') {
+        <h1 class="ft-h1">La subida está cerrada</h1>
+        <p class="ft-sub">Gracias por querer compartir tus fotos. Este álbum ya no está recibiendo fotos por aquí.</p>
+      }
+      @case ('error') {
+        <h1 class="ft-h1">No pudimos abrir el álbum</h1>
+        <p class="ft-sub">{{ error() }}</p>
+      }
+      @case ('done') {
+        <div class="ft-done">
+          <div class="ft-done__check">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>
+          </div>
+          <div>
+            <h1 class="ft-thanks">¡Gracias!</h1>
+            <p style="margin:6px 0 0;font-size:15px;line-height:1.55">
+              {{ lastCount() === 1 ? 'Tu foto ya está' : 'Tus ' + lastCount() + ' fotos ya están' }} en el álbum de {{ album()?.title }}.
+            </p>
+          </div>
+          <svg class="ft-sprig" width="140" height="24" viewBox="0 0 140 24" fill="none" stroke="#9AA67D" stroke-width="1.2" stroke-linecap="round" aria-hidden="true"><path d="M8 12H58M82 12h50"/><path d="M58 12c-6-7-15-8-21-5 5 6 13 8 21 5z"/><path d="M82 12c6-7 15-8 21-5-5 6-13 8-21 5z"/><path d="M58 12c-6 7-15 8-21 5 5-6 13-8 21-5z"/><path d="M82 12c6 7 15 8 21 5-5-6-13-8-21-5z"/><circle cx="70" cy="12" r="3" fill="#9AA67D" stroke="none"/></svg>
+          <div class="ft-note" style="text-align:left;width:100%;box-sizing:border-box">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4B5A2A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+            <span>¿Tomaste más? Podés volver a subir las veces que quieras, hasta {{ max() }} fotos por tanda.</span>
+          </div>
+          <button type="button" class="ft-btn ft-btn--block" (click)="again()">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            Subir más fotos
+          </button>
+          <p class="ft-signoff">Con cariño, {{ album()?.title }}</p>
+        </div>
+      }
+      @default {
+        <div style="display:flex;flex-direction:column;gap:4px">
+          <h1 class="ft-h1">Compartí tus fotos</h1>
+          <p class="ft-sub">Todo lo que capturaste hoy, directo a nuestro álbum.</p>
+        </div>
+
+        <div class="ft-field">
+          <label class="ft-label" for="ft-guest-name">Tu nombre <span>(opcional)</span></label>
+          <input id="ft-guest-name" class="ft-input" type="text" maxlength="60" autocomplete="name" placeholder="Ej. Tía Carmen"
+                 [(ngModel)]="guest" [disabled]="state() === 'uploading'">
+        </div>
+
+        <label class="ft-drop" [class.is-disabled]="full() || state() === 'uploading'">
+          <input type="file" accept="image/*" multiple (change)="onPick($event)" [disabled]="full() || state() === 'uploading'">
+          <span class="ft-plus">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </span>
+          <span>
+            <b>Elegí tus fotos</b>
+            <small>Hasta {{ max() }} por carga · JPG, PNG o HEIC</small>
+          </span>
+        </label>
+
+        @if (picks().length) {
+          <div class="ft-row">
+            <p class="ft-count">{{ picks().length }} de {{ max() }} seleccionadas</p>
+            @if (state() !== 'uploading') {
+              <button type="button" class="ft-linkbtn" (click)="clear()">Quitar todas</button>
+            }
+          </div>
+          <div class="ft-thumbs">
+            @for (p of picks(); track p.url; let i = $index) {
+              <div class="ft-thumb" [class.is-busy]="state() === 'uploading' && !p.done">
+                <img [src]="p.url" alt="">
+                @if (p.done) {
+                  <span class="ft-thumb__ok"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
+                } @else if (state() !== 'uploading') {
+                  <button type="button" class="ft-thumb__x" (click)="remove(i)" aria-label="Quitar foto">×</button>
+                }
+              </div>
+            }
+            @if (!full() && state() !== 'uploading') {
+              <label class="ft-thumb ft-thumb--add" aria-label="Agregar más fotos">
+                <input type="file" accept="image/*" multiple (change)="onPick($event)">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              </label>
+            }
+          </div>
+        }
+
+        @if (notice()) {
+          <div class="ft-note">{{ notice() }}</div>
+        }
+        @if (error()) {
+          <div class="ft-note ft-note--error" role="alert">{{ error() }}</div>
+        }
+
+        @if (state() === 'uploading') {
+          <div style="display:flex;flex-direction:column;gap:8px" aria-live="polite">
+            <div class="ft-progress"><span [style.width.%]="progress()"></span></div>
+            <p class="ft-foot">Subiendo {{ uploaded() }} de {{ total() }}… no cierres esta página.</p>
+          </div>
+        }
+
+        <button type="button" class="ft-btn ft-btn--block" [disabled]="!pending().length || state() === 'uploading'" (click)="upload()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>
+          @if (state() === 'uploading') { Subiendo… } @else if (pending().length) { Subir {{ pending().length }} {{ pending().length === 1 ? 'foto' : 'fotos' }} } @else { Subir fotos }
+        </button>
+        <p class="ft-foot">Se guardan en el álbum de los novios. Podés subir otra tanda cuando quieras.</p>
+      }
+    }
+  </main>
+</div>

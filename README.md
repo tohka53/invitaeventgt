@@ -85,3 +85,38 @@ src/app/
   admin/          login, layout, dashboard, editor de evento
 supabase/schema.sql   esquema Postgres + RLS
 ```
+
+---
+
+## 8. Álbum de fotos de invitados
+
+Los invitados escanean un QR en la mesa y suben fotos (máximo 15 por carga) desde `/f/:slug`. Las fotos se guardan primero en Supabase Storage y una Edge Function las copia a la carpeta de Google Drive u OneDrive de los novios.
+
+| Ruta | Descripción |
+|------|-------------|
+| `/admin/fotos` | Crear álbumes y generar el código de 6 dígitos (vale un mes exacto) |
+| `/fotos` | Portal de los novios: ingreso con código |
+| `/fotos/panel` | Conectar Drive/OneDrive, link, QR (PNG/SVG), fotos recibidas |
+| `/fotos/tarjeta` | Tarjeta de mesa para imprimir (carta, doblar a la mitad) |
+| `/f/:slug` | Página de subida para invitados |
+
+### Backend
+
+1. SQL Editor: ejecutar `supabase/photos.sql` (después de `schema.sql`).
+2. Desplegar las funciones sin verificación JWT:
+   ```bash
+   supabase functions deploy photos-oauth --no-verify-jwt --project-ref vabjytlxjbvgktnzhybo
+   supabase functions deploy photos-sync --no-verify-jwt --project-ref vabjytlxjbvgktnzhybo
+   supabase functions deploy photos-portal --no-verify-jwt --project-ref vabjytlxjbvgktnzhybo
+   ```
+3. SQL Editor: ejecutar `supabase/photos-cron.sql`.
+4. Secretos de las funciones:
+   ```bash
+   supabase secrets set --project-ref vabjytlxjbvgktnzhybo APP_URL=https://invitaeventgt.vercel.app
+   supabase secrets set --project-ref vabjytlxjbvgktnzhybo GOOGLE_CLIENT_ID=... GOOGLE_CLIENT_SECRET=...
+   supabase secrets set --project-ref vabjytlxjbvgktnzhybo MS_CLIENT_ID=... MS_CLIENT_SECRET=...
+   ```
+   Redirect URI a registrar en Google Cloud y en Microsoft Entra:
+   `https://vabjytlxjbvgktnzhybo.supabase.co/functions/v1/photos-oauth/callback`
+
+Sin las credenciales de Google/Microsoft todo funciona igual: las fotos quedan en Supabase y los novios las ven y descargan desde `/fotos/panel`; en cuanto conectan su nube se copian solas.

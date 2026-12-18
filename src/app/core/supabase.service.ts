@@ -28,6 +28,10 @@ export class SupabaseService {
     return this.client;
   }
 
+  get api(): SupabaseClient {
+    return this.db;
+  }
+
   // ---------------- AUTH ----------------
   async signIn(email: string, password: string) {
     return this.db.auth.signInWithPassword({ email, password });

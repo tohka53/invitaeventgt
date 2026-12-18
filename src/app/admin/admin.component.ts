@@ -15,6 +15,7 @@ import { environment } from '../../environments/environment';
       <nav class="side__nav">
         <a routerLink="/admin" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">Eventos</a>
         <a routerLink="/admin/muestras" routerLinkActive="active">Muestras / Códigos</a>
+        <a routerLink="/admin/fotos" routerLinkActive="active">Álbumes de fotos</a>
         <a routerLink="/plantillas" target="_blank">Catálogo completo ↗</a>
       </nav>
       <button class="side__out" (click)="logout()">Cerrar sesión</button>

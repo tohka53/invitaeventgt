@@ -29,9 +29,11 @@
               "src/assets"
             ],
             "styles": [
-              "src/styles/main.scss"
+              "src/styles/main.scss",
+              "src/styles/fotos.scss"
             ],
-            "scripts": []
+            "scripts": [],
+            "allowedCommonJsDependencies": ["qrcode-generator"]
           },
           "configurations": {
             "production": {

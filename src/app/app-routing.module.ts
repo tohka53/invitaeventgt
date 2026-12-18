@@ -32,6 +32,22 @@ const routes: Routes = [
     data: { live: true },
   },
   {
+    path: 'f/:slug',
+    loadComponent: () => import('./pages/fotos/subir.component').then(m => m.SubirComponent),
+  },
+  {
+    path: 'fotos',
+    loadComponent: () => import('./pages/fotos/portal-login.component').then(m => m.PortalLoginComponent),
+  },
+  {
+    path: 'fotos/panel',
+    loadComponent: () => import('./pages/fotos/portal.component').then(m => m.PortalComponent),
+  },
+  {
+    path: 'fotos/tarjeta',
+    loadComponent: () => import('./pages/fotos/tarjeta.component').then(m => m.TarjetaComponent),
+  },
+  {
     path: 'admin/login',
     loadComponent: () => import('./admin/login.component').then(m => m.LoginComponent),
   },
@@ -43,6 +59,7 @@ const routes: Routes = [
       { path: '', loadComponent: () => import('./admin/dashboard.component').then(m => m.DashboardComponent) },
       { path: 'evento/:id', loadComponent: () => import('./admin/event-edit.component').then(m => m.EventEditComponent) },
       { path: 'muestras', loadComponent: () => import('./admin/shares.component').then(m => m.SharesComponent) },
+      { path: 'fotos', loadComponent: () => import('./admin/albums.component').then(m => m.AlbumsComponent) },
     ],
   },
   { path: '**', redirectTo: '' },

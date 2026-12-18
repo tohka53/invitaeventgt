@@ -1,0 +1,160 @@
+<div class="ft ft-portal">
+  <header class="ft-top">
+    <div class="ft-top__in">
+      <div class="ft-top__badge"><span class="ft-mono">{{ monogram() }}</span></div>
+      <p class="ft-top__names">{{ album()?.title }}</p>
+      <div style="flex:1"></div>
+      @if (album()) {
+        <p class="ft-chip"><i></i>Acceso vigente · vence el {{ expires() }}</p>
+      }
+      <button type="button" class="ft-btn ft-btn--ghost ft-btn--sm" (click)="logout()">Salir</button>
+    </div>
+  </header>
+
+  @if (album(); as a) {
+    <main class="ft-wrap">
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <h1 class="ft-h1">Hola, {{ a.title }}</h1>
+        <p class="ft-sub" style="font-size:15px;line-height:1.6;max-width:640px">Elegí dónde se guardan las fotos y compartí el QR con tus invitados. Nosotros nos encargamos de subirlas a tu carpeta.</p>
+      </div>
+
+      @if (banner(); as b) {
+        <div class="ft-note" [class.ft-note--ok]="b.kind === 'ok'" [class.ft-note--error]="b.kind === 'error'" role="status">{{ b.text }}</div>
+      }
+
+      <div class="ft-cols">
+        <section class="ft-card">
+          <div class="ft-card__head">
+            <span class="ft-step">1</span>
+            <h2>Destino de las fotos</h2>
+          </div>
+
+          <fieldset class="ft-choices">
+            <legend class="ft-label" style="padding:0;margin-bottom:10px">¿Dónde querés recibirlas?</legend>
+            <label class="ft-choice" [class.is-on]="provider() === 'google'">
+              <input type="radio" name="ft-provider" [checked]="provider() === 'google'" [disabled]="a.connected" (change)="choose('google')">
+              <span><b>Google Drive</b><small>Con tu cuenta de Gmail</small></span>
+            </label>
+            <label class="ft-choice" [class.is-on]="provider() === 'onedrive'">
+              <input type="radio" name="ft-provider" [checked]="provider() === 'onedrive'" [disabled]="a.connected" (change)="choose('onedrive')">
+              <span><b>OneDrive</b><small>Con tu cuenta Microsoft</small></span>
+            </label>
+          </fieldset>
+
+          @if (a.connected) {
+            <div class="ft-status">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4B5A2A" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>
+              <p>Cuenta conectada: <strong style="font-weight:600">{{ a.provider_account || names[a.provider || 'google'] }}</strong></p>
+              <button type="button" class="ft-linkbtn" style="font-size:13px;font-weight:600" [disabled]="busy() === 'disconnect'" (click)="disconnect()">Desconectar</button>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px">
+              <span class="ft-label">Carpeta de destino</span>
+              <p style="margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:14px">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#4B5A2A" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>
+                <strong style="font-weight:600">{{ a.folder_name }}</strong>
+                @if (a.folder_url) {
+                  <a [href]="a.folder_url" target="_blank" rel="noopener" style="font-size:13px;font-weight:600">Abrir carpeta ↗</a>
+                }
+              </p>
+              <p class="ft-sub" style="font-size:12px">La creamos en tu {{ names[a.provider || 'google'] }}. Podés moverla o renombrarla; las fotos siguen llegando ahí.</p>
+            </div>
+          } @else {
+            <p class="ft-sub">Conectá tu cuenta y creamos automáticamente una carpeta "Fotos — {{ a.title }}" donde van a llegar todas las fotos.</p>
+            <button type="button" class="ft-btn" [disabled]="busy() === 'connect'" (click)="connect()">
+              {{ busy() === 'connect' ? 'Abriendo…' : 'Conectar ' + names[provider()] }}
+            </button>
+            @if (a.stats.pending) {
+              <p class="ft-sub" style="font-size:12px">Ya hay {{ a.stats.pending }} {{ a.stats.pending === 1 ? 'foto esperando' : 'fotos esperando' }}: se copian solas en cuanto conectes.</p>
+            }
+          }
+        </section>
+
+        <section class="ft-card">
+          <div class="ft-card__head">
+            <span class="ft-step">2</span>
+            <h2>Tu link y código QR</h2>
+          </div>
+          <div class="ft-qr-row">
+            <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
+              <div class="ft-qr" [innerHTML]="qr()"></div>
+              <p class="ft-sub" style="font-size:12px">Escaneá para probarlo</p>
+            </div>
+            <div class="ft-qr-actions">
+              <div style="display:flex;flex-direction:column;gap:8px">
+                <label class="ft-label" for="ft-guest-link">Link para invitados</label>
+                <input id="ft-guest-link" class="ft-input" type="text" readonly [value]="displayUrl()" style="font-size:12px;background:#F7F8F2">
+                <div style="display:flex;gap:8px">
+                  <button type="button" class="ft-btn ft-btn--ghost ft-btn--sm" style="flex:1" (click)="copy()">{{ copied() ? '¡Copiado!' : 'Copiar link' }}</button>
+                  <button type="button" class="ft-btn ft-btn--ghost ft-btn--sm" style="flex:1" (click)="shareWhatsApp()">WhatsApp</button>
+                </div>
+              </div>
+              <span class="ft-label">Descargar</span>
+              <button type="button" class="ft-btn ft-btn--sm" (click)="openCard()">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>
+                Tarjeta de mesa · PDF
+              </button>
+              <div style="display:flex;gap:8px">
+                <button type="button" class="ft-btn ft-btn--ghost ft-btn--sm" style="flex:1" [disabled]="busy() === 'png'" (click)="downloadPng()">QR en PNG</button>
+                <button type="button" class="ft-btn ft-btn--ghost ft-btn--sm" style="flex:1" (click)="downloadSvg()">QR en SVG</button>
+              </div>
+            </div>
+          </div>
+          <p class="ft-sub" style="font-size:12px;padding:12px 14px;border-radius:12px;background:#F7F8F2">El PNG sale en alta resolución para imprenta; el SVG sirve para que tu diseñador lo ponga en la invitación o en el menú. La tarjeta de mesa se imprime en hoja carta y se dobla a la mitad.</p>
+        </section>
+      </div>
+
+      <section class="ft-card" style="flex:none">
+        <div class="ft-card__head">
+          <span class="ft-step">3</span>
+          <h2>Fotos recibidas</h2>
+          <span id="ft-open-label" style="font-size:13px;font-weight:500">{{ a.uploads_open ? 'Recepción abierta' : 'Recepción pausada' }}</span>
+          <button type="button" class="ft-switch" role="switch" [attr.aria-checked]="a.uploads_open" aria-labelledby="ft-open-label" (click)="toggleOpen()"><span></span></button>
+        </div>
+
+        <div class="ft-stats">
+          <div class="ft-stat"><b>{{ a.stats.photos }}</b><small>Fotos subidas</small></div>
+          <div class="ft-stat"><b>{{ a.stats.guests }}</b><small>Invitados que participaron</small></div>
+          <div class="ft-stat"><b>{{ a.stats.synced }}</b><small>Ya en tu {{ names[a.provider || provider()] }}</small></div>
+          <div class="ft-stat"><b>{{ a.max_per_batch }}</b><small>Fotos máximo por carga</small></div>
+        </div>
+
+        @if (gallery().length) {
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <p class="ft-sub" style="font-size:13px">
+              {{ a.connected ? 'Estas fotos se están copiando a tu carpeta.' : 'Estas fotos te esperan aquí hasta que conectes tu nube. Tocá una para descargarla.' }}
+            </p>
+            <div class="ft-gallery">
+              @for (p of gallery(); track p.id) {
+                @if (p.url) {
+                  <a [href]="p.url" target="_blank" rel="noopener" [attr.aria-label]="'Descargar foto de ' + (p.guest_name || 'invitado')">
+                    <img [src]="p.url" alt="" loading="lazy">
+                    <span>{{ p.guest_name || 'Invitado' }} · {{ shortDate(p.created_at) }}</span>
+                  </a>
+                }
+              }
+            </div>
+            @if (gallery().length < galleryTotal()) {
+              <button type="button" class="ft-btn ft-btn--ghost ft-btn--sm" style="align-self:center" (click)="loadGallery()">Ver más</button>
+            }
+          </div>
+        } @else if (!a.stats.photos) {
+          <div class="ft-empty">
+            <span class="ft-icon-circle">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M21 16l-5-5-8 9"/></svg>
+            </span>
+            <div style="flex:1 1 320px;min-width:0">
+              <b>Todavía no llegan fotos</b>
+              <p>Cuando tus invitados escaneen el QR y suban, vas a ver aquí cuántas llegaron y de quién, y aparecerán en tu carpeta.</p>
+            </div>
+          </div>
+        } @else if (a.connected && a.folder_url) {
+          <p class="ft-sub" style="font-size:13px">Todas las fotos ya están en tu carpeta. <a [href]="a.folder_url" target="_blank" rel="noopener" style="font-weight:600">Abrir carpeta ↗</a></p>
+        }
+      </section>
+    </main>
+  } @else {
+    <div class="ft-loading">
+      @if (banner(); as b) { <div class="ft-note ft-note--error">{{ b.text }}</div> } @else { Cargando tu portal… }
+    </div>
+  }
+</div>
