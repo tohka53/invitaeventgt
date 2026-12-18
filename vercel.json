@@ -1,5 +1,19 @@
 {
   "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/ver", "destination": "/index.html" },
+    { "source": "/plantillas", "destination": "/index.html" },
+    { "source": "/p/:path*", "destination": "/index.html" },
+    { "source": "/i/:path*", "destination": "/index.html" },
+    { "source": "/f/:path*", "destination": "/index.html" },
+    { "source": "/fotos", "destination": "/index.html" },
+    { "source": "/fotos/:path*", "destination": "/index.html" },
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/admin/:path*", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/((?:chunk|main|polyfills|styles)-[A-Za-z0-9]+\\.(?:js|css))",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=31536000, immutable" }]
+    }
   ]
 }

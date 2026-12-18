@@ -1,7 +1,7 @@
 import { Component, OnDestroy, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
-import { PhotoAlbumPublic, PhotosService, compressImage, initials, photoError } from '../../core/photos.service';
+import { PhotoAlbumPublic, PhotosService, compressImage, initials, photoError, weddingDate } from '../../core/photos.service';
 
 interface Pick {
   file: File;
@@ -39,6 +39,7 @@ export class SubirComponent implements OnInit, OnDestroy {
     const a = this.album();
     return a ? (a.monogram || initials(a.title)) : '';
   });
+  date = computed(() => weddingDate(this.album()?.event_date));
   pending = computed(() => this.picks().filter(p => !p.done));
   full = computed(() => this.picks().length >= this.max());
   progress = computed(() => (this.total() ? Math.round((this.uploaded() / this.total()) * 100) : 0));

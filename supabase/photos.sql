@@ -14,6 +14,7 @@ create table if not exists public.photo_albums (
   slug            text unique not null check (slug ~ '^[a-z0-9][a-z0-9-]{2,59}$'),
   title           text not null,
   monogram        text not null default '',
+  event_date      date,
   code_hash       text not null,
   expires_at      timestamptz not null default (now() + interval '1 month'),
   uploads_open    boolean not null default true,
@@ -161,7 +162,8 @@ create or replace function public.photo_album_create(
   p_title text,
   p_monogram text,
   p_slug text,
-  p_event_id uuid default null
+  p_event_id uuid default null,
+  p_event_date date default null
 )
 returns table (album_id uuid, access_code text, valid_until timestamptz)
 language plpgsql security definer set search_path = public, extensions as $$
@@ -175,8 +177,8 @@ begin
     raise exception 'not_authenticated' using errcode = 'P0001';
   end if;
   v_code := public.photo_new_code();
-  insert into public.photo_albums (owner_id, event_id, slug, title, monogram, code_hash)
-  values (v_uid, p_event_id, lower(trim(p_slug)), trim(p_title), upper(left(trim(coalesce(p_monogram, '')), 3)), public.photo_hash(v_code))
+  insert into public.photo_albums (owner_id, event_id, slug, title, monogram, event_date, code_hash)
+  values (v_uid, p_event_id, lower(trim(p_slug)), trim(p_title), upper(left(trim(coalesce(p_monogram, '')), 3)), p_event_date, public.photo_hash(v_code))
   returning photo_albums.id, photo_albums.expires_at into v_id, v_exp;
   return query select v_id, v_code, v_exp;
 end $$;
@@ -241,6 +243,7 @@ begin
     'slug', a.slug,
     'title', a.title,
     'monogram', a.monogram,
+    'event_date', a.event_date,
     'expires_at', a.expires_at,
     'uploads_open', a.uploads_open,
     'max_per_batch', a.max_per_batch,
@@ -292,9 +295,9 @@ language sql security definer set search_path = public as $$
 $$;
 
 create or replace function public.photo_album_public(p_slug text)
-returns table (album_id uuid, title text, monogram text, is_open boolean, is_ready boolean, max_per_batch int)
+returns table (album_id uuid, title text, monogram text, event_date date, is_open boolean, is_ready boolean, max_per_batch int)
 language sql stable security definer set search_path = public as $$
-  select a.id, a.title, a.monogram, (a.uploads_open and a.expires_at > now()),
+  select a.id, a.title, a.monogram, a.event_date, (a.uploads_open and a.expires_at > now()),
          (a.connected_at is not null and a.folder_id is not null), a.max_per_batch
   from public.photo_albums a
   where a.slug = lower(trim(p_slug))
@@ -346,12 +349,12 @@ revoke all on function public.photo_hash(text) from public, anon, authenticated;
 revoke all on function public.photo_new_code() from public, anon, authenticated;
 revoke all on function public.photo_session_album(uuid) from public, anon, authenticated;
 revoke all on function public.photo_cleanup() from public, anon, authenticated;
-revoke all on function public.photo_album_create(text, text, text, uuid) from public, anon;
+revoke all on function public.photo_album_create(text, text, text, uuid, date) from public, anon;
 revoke all on function public.photo_album_regenerate_code(uuid) from public, anon;
 
 grant execute on function public.photo_session_album(uuid) to service_role;
 grant execute on function public.photo_cleanup() to service_role;
-grant execute on function public.photo_album_create(text, text, text, uuid) to authenticated;
+grant execute on function public.photo_album_create(text, text, text, uuid, date) to authenticated;
 grant execute on function public.photo_album_regenerate_code(uuid) to authenticated;
 grant execute on function public.photo_portal_login(text) to anon, authenticated;
 grant execute on function public.photo_portal_get(uuid) to anon, authenticated;

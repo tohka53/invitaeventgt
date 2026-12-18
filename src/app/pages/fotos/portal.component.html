@@ -75,7 +75,12 @@
           <div class="ft-qr-row">
             <div style="display:flex;flex-direction:column;align-items:center;gap:10px">
               <div class="ft-qr" [innerHTML]="qr()"></div>
-              <p class="ft-sub" style="font-size:12px">Escaneá para probarlo</p>
+              <div style="display:flex;flex-direction:column;align-items:center;gap:2px">
+                <p style="margin:0;font-family:'Great Vibes',cursive;font-size:24px;line-height:1.1;color:#4B5A2A">{{ a.title }}</p>
+                @if (weddingDay()) {
+                  <p style="margin:0;font-size:11px;font-weight:500;letter-spacing:3px;color:#5E6450">{{ weddingDay() }}</p>
+                }
+              </div>
             </div>
             <div class="ft-qr-actions">
               <div style="display:flex;flex-direction:column;gap:8px">

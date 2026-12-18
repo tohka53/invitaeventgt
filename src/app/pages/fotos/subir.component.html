@@ -2,6 +2,9 @@
   <header class="ft-guest__hero">
     <div class="ft-ring"><span class="ft-mono">{{ monogram() }}</span></div>
     <p class="ft-caps" style="margin:0">{{ album()?.title }}</p>
+    @if (date()) {
+      <p class="ft-caps" style="margin:-4px 0 0;font-size:10px;letter-spacing:3px;color:#C9D1B3">{{ date() }}</p>
+    }
   </header>
 
   <main class="ft-guest__sheet">

@@ -590,6 +590,7 @@ $ft-soft: #E4E9D4;
 .ft-tcard__sign { display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .ft-tcard__love { margin: 0; font-size: 12px; font-weight: 500; letter-spacing: 3px; text-transform: uppercase; color: $ft-muted; }
 .ft-tcard__names { margin: 0; font-family: 'Great Vibes', cursive; font-size: 42px; line-height: 1.1; color: $ft-olive; }
+.ft-tcard__date { margin: 10px 0 0; font-size: 12px; font-weight: 500; letter-spacing: 4px; color: $ft-muted; }
 
 @media print {
   @page { size: letter landscape; margin: 0; }

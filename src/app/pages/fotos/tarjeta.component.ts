@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { PhotosService, PortalAlbum, initials, photoError } from '../../core/photos.service';
+import { PhotosService, PortalAlbum, initials, photoError, weddingDate } from '../../core/photos.service';
 import { pathData, qrModules } from '../../core/qr';
 
 const CAMERA = 'M160 225H40Q14 225 14 199V76Q14 50 40 50H112L121 33Q125 26 133 26H187Q195 26 199 33L208 50H280Q306 50 306 76V199Q306 225 280 225H160A80 80 0 1 1 160 65A80 80 0 1 1 160 225';
@@ -27,6 +27,9 @@ const SPRIG = '<path d="M6 84C50 82 100 44 152 10"/><path d="M19.4 82.4Q29.8 97.
                   <div class="ft-tcard__title">
                     <p class="ft-tcard__cap">Capturá</p>
                     <p class="ft-tcard__script">el momento</p>
+                    @if (date()) {
+                      <p class="ft-tcard__date">{{ date() }}</p>
+                    }
                   </div>
                   <div class="ft-tcard__cam">
                     <span class="ft-tcard__camera" [innerHTML]="camera()"></span>
@@ -66,6 +69,7 @@ export class TarjetaComponent implements OnInit {
   sprig: SafeHtml = this.sanitizer.bypassSecurityTrustHtml(
     `<svg viewBox="0 0 160 90" fill="none" stroke="#4B5A2A" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SPRIG}</svg>`);
 
+  date = computed(() => weddingDate(this.album()?.event_date));
   monogram = computed(() => {
     const a = this.album();
     return a ? (a.monogram || initials(a.title)).replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g, '') : '';
